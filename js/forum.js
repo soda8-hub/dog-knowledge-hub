@@ -1,8 +1,8 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
-// 涵蓋：WebP 自動轉檔、影片連結嵌入、樹狀留言、智慧刪除、
+// 涵蓋：WebP 自動轉檔、影片連結嵌入、無限接續回覆串、智慧刪除、
 //       個人足跡（獨立搜尋/排序/日期篩選）、4 組統一自訂下拉選單、
-//       窄螢幕下滑自動精簡吸頂列與定位動畫
+//       手機換行防誤送、窄螢幕下滑自動精簡吸頂列與定位動畫
 // =========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxClose = document.getElementById('lightboxClose');
 
     // =========================================================
-    // 1. 資安工具：XSS 防護（防複製解碼損壞）、時間格式化、影片解析
+    // 1. 資安工具：XSS 防護（防複製解碼損壞）、觸控偵測、時間格式化、影片解析
     // =========================================================
     function escapeHtml(str) {
         if (!str) return '';
@@ -156,6 +156,23 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/>/g, amp + 'gt;')
             .replace(/"/g, amp + 'quot;')
             .replace(/'/g, amp + '#39;');
+    }
+
+    // 偵測是否為手機／平板等觸控裝置（觸控裝置按 Enter 一律保留換行，不攔截送出）
+    function isTouchOrMobileDevice() {
+        return window.matchMedia('(pointer: coarse)').matches ||
+            window.matchMedia('(hover: none)').matches ||
+            /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    // 格式化留言內容：若開頭為「@暱稱 」，自動加上淡藍高亮標籤
+    function formatCommentContentHtml(rawContent) {
+        const str = String(rawContent || '');
+        const match = str.match(/^(@[^\s@]{1,30})(\s[\s\S]*)$/);
+        if (match) {
+            return `<span class="reply-mention-tag">${escapeHtml(match[1])}</span>${escapeHtml(match[2])}`;
+        }
+        return escapeHtml(str);
     }
 
     function formatDateTime(isoStr) {
@@ -590,10 +607,14 @@ document.addEventListener('DOMContentLoaded', () => {
             repliesMap.get(r.parent_id).push(r);
         });
 
+        const commentHint = isTouchOrMobileDevice()
+            ? '友善留言，請尊重彼此與毛孩...'
+            : '友善留言，請尊重彼此與毛孩...（Enter 送出 / Shift + Enter 換行）';
+
         const formHtml = isPostDeleted ? '' : `
             <form class="comment-form" data-post-id="${postId}" data-parent-id="">
                 <div class="comment-input-row">
-                    <textarea class="comment-textarea" placeholder="友善留言，請尊重彼此與毛孩...（Enter 送出 / Shift + Enter 換行）" maxlength="1000" required></textarea>
+                    <textarea class="comment-textarea" placeholder="${commentHint}" maxlength="1000" required></textarea>
                 </div>
                 <div class="comment-video-input-row" style="display: none;">
                     <input type="url" class="comment-video-input" placeholder="貼上 YouTube / Shorts / Google Drive 影片共用連結（選填）...">
@@ -622,20 +643,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const listHtml = topComments.map(c => {
             const replies = repliesMap.get(c.id) || [];
-            return renderSingleCommentHtml(c, false) +
-                replies.map(r => renderSingleCommentHtml(r, true)).join('');
+            return renderSingleCommentHtml(c, false, isPostDeleted) +
+                replies.map(r => renderSingleCommentHtml(r, true, isPostDeleted)).join('');
         }).join('');
 
         return formHtml + listHtml;
     }
 
-    function renderSingleCommentHtml(c, isReply) {
+    function renderSingleCommentHtml(c, isReply, isPostDeleted = false) {
         const isOwner = state.user && state.user.id === c.user_id;
         const isLiked = state.userLikes.has(`comment:${c.id}`);
         const isBookmarked = state.userBookmarks.has(`comment:${c.id}`);
         const badgeIcon = c.author_has_pet
             ? '<i class="fas fa-paw" title="毛孩家長"></i>'
             : '<i class="fas fa-seedling" title="準備養狗"></i>';
+        // 回覆無論點主留言或子回覆，都歸屬在同一個主留言串（parent_id = 主留言 id），可無限接續對話且維持版面整潔
+        const threadParentId = isReply ? (c.parent_id || c.id) : c.id;
+        const replyToName = isReply ? c.author_nickname : '';
 
         if (c.is_deleted) {
             return `
@@ -657,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${isOwner ? `<button type="button" class="delete-btn delete-comment-btn" data-comment-id="${c.id}" data-post-id="${c.post_id}" style="padding:2px 8px; font-size:11.5px;"><i class="far fa-trash-alt"></i> 刪除</button>` : ''}
                 </div>
 
-                <div class="comment-content">${escapeHtml(c.content)}</div>
+                <div class="comment-content">${formatCommentContentHtml(c.content)}</div>
 
                 ${c.image_url && isSafeHttpUrl(c.image_url) ? `
                     <img src="${escapeHtml(c.image_url)}" alt="留言圖片" class="comment-image-thumb zoomable-img" loading="lazy">` : ''}
@@ -671,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="mini-action-btn bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" data-type="comment" data-id="${c.id}">
                         <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark"></i> ${isBookmarked ? '已珍藏' : '珍藏'}
                     </button>
-                    ${!isReply ? `<button type="button" class="mini-action-btn reply-toggle-btn" data-comment-id="${c.id}" data-post-id="${c.post_id}"><i class="fas fa-reply"></i> 回覆</button>` : ''}
+                    ${!isPostDeleted ? `<button type="button" class="mini-action-btn reply-toggle-btn" data-comment-id="${c.id}" data-parent-id="${threadParentId}" data-reply-to="${escapeHtml(replyToName)}" data-post-id="${c.post_id}"><i class="fas fa-reply"></i> 回覆</button>` : ''}
                 </div>
 
                 <div class="reply-form-container" id="reply-box-${c.id}"></div>
@@ -778,6 +802,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (replyToggle) {
             if (!state.user) return requireLoginPrompt();
             const commentId = replyToggle.dataset.commentId;
+            const threadParentId = replyToggle.dataset.parentId || commentId;
+            const replyToName = replyToggle.dataset.replyTo || '';
             const postId = replyToggle.dataset.postId;
             const box = document.getElementById(`reply-box-${commentId}`);
             if (!box) return;
@@ -785,10 +811,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (box.innerHTML.trim() !== '') {
                 box.innerHTML = '';
             } else {
+                const replyHint = isTouchOrMobileDevice()
+                    ? (replyToName ? `回覆 @${replyToName}...` : '友善回覆此留言...')
+                    : (replyToName ? `回覆 @${replyToName}...（Enter 送出 / Shift + Enter 換行）` : '友善回覆此留言...（Enter 送出 / Shift + Enter 換行）');
+
                 box.innerHTML = `
-                    <form class="comment-form reply-form-box" data-post-id="${postId}" data-parent-id="${commentId}">
+                    <form class="comment-form reply-form-box" data-post-id="${postId}" data-parent-id="${threadParentId}">
                         <div class="comment-input-row">
-                            <textarea class="comment-textarea" placeholder="友善回覆此留言...（Enter 送出 / Shift + Enter 換行）" maxlength="1000" required></textarea>
+                            <textarea class="comment-textarea" placeholder="${escapeHtml(replyHint)}" maxlength="1000" required></textarea>
                         </div>
                         <div class="comment-video-input-row" style="display: none;">
                             <input type="url" class="comment-video-input" placeholder="貼上 YouTube / Shorts / Google Drive 影片共用連結（選填）...">
@@ -807,7 +837,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             <button type="submit" class="comment-submit-btn">送出回覆</button>
                         </div>
                     </form>`;
-                box.querySelector('textarea').focus();
+                const ta = box.querySelector('textarea');
+                if (ta) {
+                    if (replyToName) {
+                        ta.value = `@${replyToName} `;
+                    }
+                    ta.focus();
+                    const len = ta.value.length;
+                    ta.setSelectionRange(len, len);
+                }
             }
             return;
         }
@@ -863,8 +901,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 留言與回覆框：按 Enter 立即送出（避開中文輸入法選字），Shift + Enter 換行
+    // 留言與回覆框：僅桌機實體鍵盤按 Enter 送出（Shift + Enter 換行）；手機／平板按 Enter 保留正常換行
     postsContainer.addEventListener('keydown', (e) => {
+        if (isTouchOrMobileDevice()) return;
         if (e.key !== 'Enter' || e.shiftKey) return;
         if (e.isComposing || e.keyCode === 229) return;
         const textarea = e.target.closest('.comment-textarea');
@@ -972,9 +1011,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     removePostImageBtn.addEventListener('click', resetPostImagePreview);
 
-    // 發佈貼文內文框：按 Enter 送出（避開中文輸入法選字），Shift + Enter 換行
+    // 發佈貼文內文框：僅桌機實體鍵盤按 Enter 送出（Shift + Enter 換行）；手機／平板按 Enter 保留正常換行
     if (postContentInput) {
+        if (isTouchOrMobileDevice()) {
+            postContentInput.placeholder = '寫下您想分享的故事、疑問或細節...';
+        }
         postContentInput.addEventListener('keydown', (e) => {
+            if (isTouchOrMobileDevice()) return;
             if (e.key !== 'Enter' || e.shiftKey) return;
             if (e.isComposing || e.keyCode === 229) return;
             e.preventDefault();
@@ -1033,7 +1076,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('發佈失敗：' + err.message);
         } finally {
             submitNewPostBtn.disabled = false;
-            submitNewPostBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 立即發佈（Enter）';
+            submitNewPostBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 立即發佈';
         }
     });
 
