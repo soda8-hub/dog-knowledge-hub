@@ -31,19 +31,18 @@
     font-weight: 900;
     text-align: center;
     margin: 15px 0;
-    padding: 12px 10px 16px 10px; /* 微調上下內距讓比例更好看 */
+    padding: 12px 10px 16px 10px;
     border-radius: var(--radius-sm);
     letter-spacing: 2px;
-    
-    /* ✅ 關鍵改變：使用 Flexbox 並設定為「上下直排 (column)」 */
+
     display: flex;
-    flex-direction: column; 
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 6px; /* 上下元素的間距 */
+    gap: 6px;
     cursor: pointer;
     transition: all 0.3s ease;
-    user-select: none; 
+    user-select: none;
 }
 
 /* 滑鼠移上去的微小放大暗示 */
@@ -52,23 +51,26 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-/* ✅ 全新設計：把提示文字變成「上方的小標籤」 */
+/* 提示文字膠囊標籤 (Font Awesome 5 向量圖示) */
 .sound-mimic::before {
-    content: '▶️ 點擊播放';   /* 縮短文字更俐落 */
-    font-size: 12px;         /* 字體縮小，與主要叫聲拉開層次 */
-    font-weight: bold;
+    font-family: "Font Awesome 5 Free", "Microsoft JhengHei", sans-serif;
+    font-weight: 900;
+    content: "\f04b  點擊播放";
+    font-size: 12px;
     letter-spacing: 1px;
-    opacity: 1;           /* 半透明，不搶戲 */
-    background-color: rgba(255, 255, 255, 0.8); /* 給一個淡淡的白底 */
-    padding: 3px 10px;       /* 把它包裝成一個膠囊形狀 */
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.85);
+    padding: 4px 12px;
     border-radius: 12px;
 }
 
-/* ✅ 播放時的標籤變化 */
+/* 播放時的標籤變化 */
 .sound-mimic.playing::before {
-    content: '🔊 播放中...';
-    opacity: 1;              /* 播放時恢復不透明，吸引目光 */
-    background-color: rgba(255, 255, 255, 0.8);
+    font-family: "Font Awesome 5 Free", "Microsoft JhengHei", sans-serif;
+    font-weight: 900;
+    content: "\f028  播放中...";
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.9);
 }
 
 /* 依據緊急程度給予不同顏色的語音泡泡 */
@@ -88,7 +90,7 @@
 }
 
 /* =============================================
-   🌟 播放中的動態狀態 (明確展示)
+   播放中的動態狀態 (明確展示)
    ============================================= */
 .sound-mimic.playing {
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
@@ -113,7 +115,6 @@
     font-size: 18px !important;
     color: var(--text-main) !important;
     margin-top: 40px !important;
-    /* 與上方卡片拉開距離 */
     margin-bottom: 10px !important;
     display: block !important;
 }
@@ -130,7 +131,5 @@
    調整H2大標題下方的「前言說明文字」與下方內容的距離
    ============================================= */
 .category-section>h2+p {
-    /* 選中跟在H2後面的那p段落 */
     margin-bottom: 0px !important;
-    /* 數字越大，與下方的距離越遠 */
 }
