@@ -196,14 +196,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     .single();
                 
                 if (data) {
-                    const badge = data.has_pet ? '🐾' : '🌱';
-                    if(loginBtnText) loginBtnText.textContent = `${badge} ${data.nickname} ▾`;
-                    isNewUser = (data.nickname === '毛孩好朋友'); 
-                }
-            } else {
-                currentUser = null;
-                if(loginBtnText) loginBtnText.textContent = '👤 登入 / 註冊';
-            }
+                  if (loginBtnText) {
+                      loginBtnText.innerHTML = '';
+                      const icon = document.createElement('i');
+                      icon.className = data.has_pet ? 'fas fa-paw' : 'fas fa-seedling';
+                      icon.style.marginRight = '6px';
+                      loginBtnText.appendChild(icon);
+                      loginBtnText.appendChild(document.createTextNode(`${data.nickname} ▾`));
+                  }
+                  isNewUser = (data.nickname === '毛孩好朋友');
+              }
+          } else {
+              currentUser = null;
+              if (loginBtnText) {
+                  loginBtnText.innerHTML = '<i class="fas fa-user" style="margin-right: 4px;"></i> 登入 / 註冊';
+              }
+          }
         });
     }
 
