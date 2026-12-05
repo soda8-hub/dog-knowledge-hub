@@ -351,6 +351,14 @@ main {
     background-color: white;
 }
 
+.carousel-container {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 .carousel-btn {
     position: absolute;
     top: 50%;
@@ -364,15 +372,19 @@ main {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 22px;
+    font-size: 18px;
     border-radius: 50%;
     z-index: 10;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.15s ease;
     padding: 0;
 }
 
 .carousel-btn:hover {
     background: rgba(0, 0, 0, 0.7);
+}
+
+.carousel-btn:active {
+    transform: translateY(-50%) scale(0.92);
 }
 
 .carousel-btn.prev {
@@ -392,17 +404,22 @@ main {
 
 .dot {
     display: inline-block;
+    border: none;
+    padding: 0;
     width: 10px;
     height: 10px;
-    margin: 0 4px;
-    background: rgba(255, 255, 255, 0.6);
+    margin: 0 5px;
+    background: rgba(255, 255, 255, 0.55);
     border-radius: 50%;
     cursor: pointer;
-    transition: background 0.2s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
 }
 
 .dot.active {
-    background: white;
+    width: 24px;
+    border-radius: 999px;
+    background: #ffffff;
 }
 
 /* ========================================
@@ -427,8 +444,11 @@ main {
     margin-bottom: 0;
     color: #5a8a6a;
     font-size: 18px;
-    border-left: 4px solid #5a8a6a;
-    padding-left: 10px;
+    border-left: none;
+    padding-left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .more-btn {
@@ -506,8 +526,11 @@ main {
     margin-bottom: 12px;
     color: #5a8a6a;
     font-size: 18px;
-    border-left: 4px solid #5a8a6a;
-    padding-left: 10px;
+    border-left: none;
+    padding-left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 #right-other p {
@@ -601,13 +624,16 @@ main {
 }
 
 
-/* 標題帶綠色直條線 */
+/* 新聞區塊標題 */
 .news-title {
     margin-bottom: 0;
     color: #5a8a6a;
     font-size: 19px;
-    border-left: 5px solid #5a8a6a;
-    padding-left: 12px;
+    border-left: none;
+    padding-left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 /* 新聞列表 */
@@ -1583,5 +1609,70 @@ body {
 
     .home-forum-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   全站語意 Icon 配色、熱門探索八大圖示與手機版側滑選單關閉鈕
+   ========================================================= */
+.ic-green { color: #2d7a4f; }
+.ic-amber { color: #e67e22; }
+.ic-red   { color: #dc2626; }
+.ic-blue  { color: #0284c7; }
+
+/* 熱門探索八大入口：柔和協調的專屬圖示配色 */
+.grid-ic-breeds   { color: #2d7a4f; }
+.grid-ic-medical  { color: #dc2626; }
+.grid-ic-food     { color: #b45309; }
+.grid-ic-behavior { color: #d97706; }
+.grid-ic-age      { color: #475569; }
+.grid-ic-supplies { color: #0284c7; }
+.grid-ic-care     { color: #0891b2; }
+.grid-ic-exercise { color: #16a34a; }
+
+/* 手機版側滑選單頂部標題列與明顯「✕」關閉按鈕 (桌面版隱藏) */
+.mobile-nav-header {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .mobile-nav-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e2ece5;
+    }
+
+    .mobile-nav-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #2b4a3b;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mobile-nav-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid #d1dfd6;
+        background: #f0f7f3;
+        color: #2b4a3b;
+        font-size: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .mobile-nav-close:hover,
+    .mobile-nav-close:active {
+        background: #2d7a4f;
+        border-color: #2d7a4f;
+        color: #ffffff;
     }
 }
