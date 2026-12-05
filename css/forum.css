@@ -944,6 +944,10 @@ main.forum-main-container {
     color: #ffffff;
 }
 
+.act-tab.active i {
+    color: #ffffff !important;
+}
+
 .tab-count {
     display: inline-block;
     background: rgba(0, 0, 0, 0.12);
