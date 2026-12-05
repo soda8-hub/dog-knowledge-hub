@@ -1,7 +1,7 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
 // 涵蓋：WebP 自動轉檔、影片連結嵌入、樹狀留言、智慧刪除、
-//       個人足跡、日期/愛心/留言數高低雙向排序、獨立搜尋與定位動畫
+//       個人足跡（獨立搜尋/排序/日期篩選）、日期/愛心/留言數雙向排序與定位動畫
 // =========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,7 +23,15 @@ document.addEventListener('DOMContentLoaded', () => {
         userBookmarks: new Set(),
         category: 'all',
         sortBy: 'newest',
+        datePreset: 'all',
+        dateFrom: '',
+        dateTo: '',
         activeActivityTab: 'my-posts',
+        activityQuery: '',
+        activitySort: 'newest',
+        activityDatePreset: 'all',
+        activityDateFrom: '',
+        activityDateTo: '',
         expandedPosts: new Set(),
         selectedPostCategory: '分享',
         pendingPostWebpBlob: null
@@ -66,12 +74,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchDropdown = document.getElementById('forumSearchDropdown');
     let searchKbIndex = -1;
 
+    // 主討論區日期篩選 DOM
+    const forumDatePreset = document.getElementById('forumDatePreset');
+    const forumCustomDateRow = document.getElementById('forumCustomDateRow');
+    const forumDateFrom = document.getElementById('forumDateFrom');
+    const forumDateTo = document.getElementById('forumDateTo');
+    const forumDateClearBtn = document.getElementById('forumDateClearBtn');
+
     // 個人足跡 DOM
     const myActivityBtn = document.getElementById('myActivityBtn');
     const myActivityPanel = document.getElementById('myActivityPanel');
     const closeActivityBtn = document.getElementById('closeActivityBtn');
     const activityTabs = document.querySelectorAll('#activityTabs .act-tab');
     const activityContentList = document.getElementById('activityContentList');
+    const activitySearchInput = document.getElementById('activitySearchInput');
+    const activitySearchClear = document.getElementById('activitySearchClear');
+    const activitySortSelect = document.getElementById('activitySortSelect');
+    const activityDatePreset = document.getElementById('activityDatePreset');
+    const activityCustomDateRow = document.getElementById('activityCustomDateRow');
+    const activityDateFrom = document.getElementById('activityDateFrom');
+    const activityDateTo = document.getElementById('activityDateTo');
+    const activityFilterSummary = document.getElementById('activityFilterSummary');
+    const activityResetFilterBtn = document.getElementById('activityResetFilterBtn');
 
     // 發文彈窗 DOM
     const openNewPostBtn = document.getElementById('openNewPostBtn');
@@ -323,11 +347,45 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFeed();
     }
 
+    function matchesDateFilter(isoStr, preset, fromStr, toStr) {
+        if (!preset || preset === 'all') return true;
+        if (!isoStr) return false;
+        const itemDate = new Date(isoStr);
+        const now = new Date();
+
+        if (preset === 'today') {
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            return itemDate >= startOfToday;
+        }
+        if (preset === '7d') {
+            return (now.getTime() - itemDate.getTime()) <= 7 * 24 * 60 * 60 * 1000;
+        }
+        if (preset === '30d') {
+            return (now.getTime() - itemDate.getTime()) <= 30 * 24 * 60 * 60 * 1000;
+        }
+        if (preset === 'custom') {
+            if (fromStr) {
+                const fromDate = new Date(fromStr + 'T00:00:00');
+                if (itemDate < fromDate) return false;
+            }
+            if (toStr) {
+                const toDate = new Date(toStr + 'T23:59:59.999');
+                if (itemDate > toDate) return false;
+            }
+            return true;
+        }
+        return true;
+    }
+
     function getFilteredSortedPosts() {
         let list = [...state.posts];
 
         if (state.category !== 'all') {
             list = list.filter(p => !p.is_deleted && p.category === state.category);
+        }
+
+        if (state.datePreset !== 'all') {
+            list = list.filter(p => matchesDateFilter(p.created_at, state.datePreset, state.dateFrom, state.dateTo));
         }
 
         switch (state.sortBy) {
@@ -896,12 +954,12 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('發佈失敗：' + err.message);
         } finally {
             submitNewPostBtn.disabled = false;
-            submitNewPostBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 立即發佈';
+            submitNewPostBtn.innerHTML = '<i class="fas fa-paper-plane"></i> 立即發佈（Enter）';
         }
     });
 
     // =========================================================
-    // 7. 個人足跡專區 (我的貼文 / 留言 / 按讚 / 珍藏)
+    // 7. 個人足跡專區 (我的貼文 / 留言 / 按讚 / 珍藏 + 獨立搜尋排序日期篩選)
     // =========================================================
     myActivityBtn.addEventListener('click', () => {
         if (!state.user) return requireLoginPrompt();
@@ -942,24 +1000,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const likedItems = [];
         state.posts.forEach(p => {
             if (!p.is_deleted && state.userLikes.has(`post:${p.id}`)) {
-                likedItems.push({ type: 'post', id: p.id, postId: p.id, title: p.title, snippet: p.content, time: p.created_at });
+                likedItems.push({ type: 'post', id: p.id, postId: p.id, title: `[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at, likes: p.likes_count || 0 });
             }
         });
         state.allComments.forEach(c => {
             if (!c.is_deleted && state.userLikes.has(`comment:${c.id}`)) {
-                likedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at });
+                likedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at, likes: c.likes_count || 0 });
             }
         });
 
         const bookmarkedItems = [];
         state.posts.forEach(p => {
             if (!p.is_deleted && state.userBookmarks.has(`post:${p.id}`)) {
-                bookmarkedItems.push({ type: 'post', id: p.id, postId: p.id, title: p.title, snippet: p.content, time: p.created_at });
+                bookmarkedItems.push({ type: 'post', id: p.id, postId: p.id, title: `[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at, likes: p.likes_count || 0 });
             }
         });
         state.allComments.forEach(c => {
             if (!c.is_deleted && state.userBookmarks.has(`comment:${c.id}`)) {
-                bookmarkedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `珍藏留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at });
+                bookmarkedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `珍藏留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at, likes: c.likes_count || 0 });
             }
         });
 
@@ -968,30 +1026,70 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('cntMyLikes').textContent = likedItems.length;
         document.getElementById('cntMyBookmarks').textContent = bookmarkedItems.length;
 
-        let displayList = [];
+        let rawList = [];
         if (state.activeActivityTab === 'my-posts') {
-            displayList = myPosts.map(p => ({ type: 'post', id: p.id, postId: p.id, title: `${p.is_anonymous ? '[匿名] ' : ''}[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at }));
+            rawList = myPosts.map(p => ({ type: 'post', id: p.id, postId: p.id, title: `${p.is_anonymous ? '[匿名] ' : ''}[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at, likes: p.likes_count || 0 }));
         } else if (state.activeActivityTab === 'my-comments') {
-            displayList = myComments.map(c => ({ type: 'comment', id: c.id, postId: c.post_id, title: '我的留言', snippet: c.content, time: c.created_at }));
+            rawList = myComments.map(c => ({ type: 'comment', id: c.id, postId: c.post_id, title: '我的留言', snippet: c.content, time: c.created_at, likes: c.likes_count || 0 }));
         } else if (state.activeActivityTab === 'my-likes') {
-            displayList = likedItems;
+            rawList = likedItems;
         } else if (state.activeActivityTab === 'my-bookmarks') {
-            displayList = bookmarkedItems;
+            rawList = bookmarkedItems;
+        }
+
+        // 1. 套用足跡專屬關鍵字篩選（過濾尚未組字完成的注音）
+        const cleanQ = state.activityQuery.trim().replace(/[\u3105-\u3129\u02CA\u02C7\u02CB\u02D9]/g, '').trim().toLowerCase();
+        let displayList = rawList.filter(item => {
+            const matchText = !cleanQ || `${item.title} ${item.snippet}`.toLowerCase().includes(cleanQ);
+            const matchDate = matchesDateFilter(item.time, state.activityDatePreset, state.activityDateFrom, state.activityDateTo);
+            return matchText && matchDate;
+        });
+
+        // 2. 套用足跡排序
+        switch (state.activitySort) {
+            case 'oldest':
+                displayList.sort((a, b) => new Date(a.time) - new Date(b.time));
+                break;
+            case 'likes_desc':
+                displayList.sort((a, b) => (b.likes - a.likes) || (new Date(b.time) - new Date(a.time)));
+                break;
+            case 'likes_asc':
+                displayList.sort((a, b) => (a.likes - b.likes) || (new Date(b.time) - new Date(a.time)));
+                break;
+            case 'newest':
+            default:
+                displayList.sort((a, b) => new Date(b.time) - new Date(a.time));
+                break;
+        }
+
+        // 3. 更新篩選摘要與重置鈕
+        const hasActiveFilter = Boolean(cleanQ || state.activityDatePreset !== 'all' || state.activitySort !== 'newest');
+        if (activityFilterSummary) {
+            activityFilterSummary.textContent = (cleanQ || state.activityDatePreset !== 'all')
+                ? `符合條件：${displayList.length} / ${rawList.length} 筆紀錄`
+                : `共 ${rawList.length} 筆紀錄`;
+        }
+        if (activityResetFilterBtn) {
+            activityResetFilterBtn.style.display = hasActiveFilter ? 'inline-flex' : 'none';
         }
 
         if (displayList.length === 0) {
-            activityContentList.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">目前尚無相關紀錄</div>`;
+            activityContentList.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">${rawList.length > 0 ? '沒有符合此篩選條件的足跡紀錄，可調整關鍵字或日期範圍。' : '目前尚無相關紀錄'}</div>`;
             return;
         }
 
         activityContentList.innerHTML = displayList.map(item => `
             <div class="activity-item-card" data-jump-type="${item.type}" data-jump-id="${item.id}" data-jump-post="${item.postId}">
-                <div style="overflow:hidden;">
+                <div style="overflow:hidden; flex:1;">
                     <div style="font-weight:700; color:#0f172a; font-size:14.5px; margin-bottom:4px;">
                         <span class="fsi-type-tag ${item.type === 'post' ? 'type-post' : 'type-comment'}">${item.type === 'post' ? '貼文' : '留言'}</span>
                         ${escapeHtml(item.title)}
                     </div>
                     <div class="fsi-snippet">${escapeHtml(item.snippet)}</div>
+                    <div class="activity-item-meta">
+                        <span><i class="far fa-clock"></i>${formatDateTime(item.time)}</span>
+                        <span><i class="fas fa-heart"></i>${item.likes}</span>
+                    </div>
                 </div>
                 <span style="font-size:12px; color:#0284c7; white-space:nowrap; font-weight:bold;">前往定位 <i class="fas fa-arrow-right"></i></span>
             </div>
@@ -1147,6 +1245,15 @@ document.addEventListener('DOMContentLoaded', () => {
             state.category = 'all';
             categoryPills.forEach(p => p.classList.toggle('active', p.dataset.category === 'all'));
         }
+        if (state.datePreset !== 'all') {
+            state.datePreset = 'all';
+            state.dateFrom = '';
+            state.dateTo = '';
+            if (forumDatePreset) forumDatePreset.value = 'all';
+            if (forumCustomDateRow) forumCustomDateRow.style.display = 'none';
+            if (forumDateFrom) forumDateFrom.value = '';
+            if (forumDateTo) forumDateTo.value = '';
+        }
 
         if (type === 'comment' && postId) {
             state.expandedPosts.add(postId);
@@ -1214,7 +1321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    // 9. 分類切換、自訂排序選單開合、燈箱關閉與初始化
+    // 9. 分類切換、自訂排序選單開合、日期篩選、足跡篩選與初始化
     // =========================================================
     categoryPills.forEach(pill => {
         pill.addEventListener('click', () => {
@@ -1271,6 +1378,107 @@ document.addEventListener('DOMContentLoaded', () => {
     imageLightbox.addEventListener('click', (e) => {
         if (e.target === imageLightbox) imageLightbox.style.display = 'none';
     });
+
+    // 主討論區日期篩選事件
+    if (forumDatePreset) {
+        forumDatePreset.addEventListener('change', () => {
+            state.datePreset = forumDatePreset.value;
+            if (forumCustomDateRow) {
+                forumCustomDateRow.style.display = state.datePreset === 'custom' ? 'flex' : 'none';
+            }
+            renderFeed();
+        });
+    }
+    if (forumDateFrom) {
+        forumDateFrom.addEventListener('change', () => {
+            state.dateFrom = forumDateFrom.value;
+            renderFeed();
+        });
+    }
+    if (forumDateTo) {
+        forumDateTo.addEventListener('change', () => {
+            state.dateTo = forumDateTo.value;
+            renderFeed();
+        });
+    }
+    if (forumDateClearBtn) {
+        forumDateClearBtn.addEventListener('click', () => {
+            state.datePreset = 'all';
+            state.dateFrom = '';
+            state.dateTo = '';
+            if (forumDatePreset) forumDatePreset.value = 'all';
+            if (forumDateFrom) forumDateFrom.value = '';
+            if (forumDateTo) forumDateTo.value = '';
+            if (forumCustomDateRow) forumCustomDateRow.style.display = 'none';
+            renderFeed();
+        });
+    }
+
+    // 個人足跡專屬搜尋、排序與日期篩選事件
+    if (activitySearchInput) {
+        activitySearchInput.addEventListener('input', () => {
+            state.activityQuery = activitySearchInput.value;
+            if (activitySearchClear) {
+                activitySearchClear.style.display = state.activityQuery ? 'inline-block' : 'none';
+            }
+            renderMyActivity();
+        });
+    }
+    if (activitySearchClear) {
+        activitySearchClear.addEventListener('click', () => {
+            state.activityQuery = '';
+            if (activitySearchInput) {
+                activitySearchInput.value = '';
+                activitySearchInput.focus();
+            }
+            activitySearchClear.style.display = 'none';
+            renderMyActivity();
+        });
+    }
+    if (activitySortSelect) {
+        activitySortSelect.addEventListener('change', () => {
+            state.activitySort = activitySortSelect.value;
+            renderMyActivity();
+        });
+    }
+    if (activityDatePreset) {
+        activityDatePreset.addEventListener('change', () => {
+            state.activityDatePreset = activityDatePreset.value;
+            if (activityCustomDateRow) {
+                activityCustomDateRow.style.display = state.activityDatePreset === 'custom' ? 'flex' : 'none';
+            }
+            renderMyActivity();
+        });
+    }
+    if (activityDateFrom) {
+        activityDateFrom.addEventListener('change', () => {
+            state.activityDateFrom = activityDateFrom.value;
+            renderMyActivity();
+        });
+    }
+    if (activityDateTo) {
+        activityDateTo.addEventListener('change', () => {
+            state.activityDateTo = activityDateTo.value;
+            renderMyActivity();
+        });
+    }
+    if (activityResetFilterBtn) {
+        activityResetFilterBtn.addEventListener('click', () => {
+            state.activityQuery = '';
+            state.activitySort = 'newest';
+            state.activityDatePreset = 'all';
+            state.activityDateFrom = '';
+            state.activityDateTo = '';
+            if (activitySearchInput) activitySearchInput.value = '';
+            if (activitySearchClear) activitySearchClear.style.display = 'none';
+            if (activitySortSelect) activitySortSelect.value = 'newest';
+            if (activityDatePreset) activityDatePreset.value = 'all';
+            if (activityDateFrom) activityDateFrom.value = '';
+            if (activityDateTo) activityDateTo.value = '';
+            if (activityCustomDateRow) activityCustomDateRow.style.display = 'none';
+            renderMyActivity();
+        });
+    }
 
     db.auth.onAuthStateChange((_event, session) => {
         loadUserContext(session);
