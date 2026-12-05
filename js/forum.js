@@ -1079,15 +1079,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 支援從首頁熱門話題帶入 ?q= 關鍵字自動跳轉
+    // 支援從首頁帶入 ?post=ID、?action=new 或 ?q=關鍵字 自動跳轉與定位
     function handleUrlQueryJump() {
         const params = new URLSearchParams(window.location.search);
+        if (state._urlHandled) return;
+
+        const postId = params.get('post');
+        const action = params.get('action');
         const q = params.get('q');
-        if (!q || state._urlHandled) return;
-        state._urlHandled = true;
-        searchInput.value = q;
-        const results = buildForumSearchResults(q);
-        if (results.length > 0) {
-            focusForumTarget(results[0].type, results[0].id, results[0].postId);
+
+        if (postId) {
+            state._urlHandled = true;
+            // 從首頁點進某篇貼文：直接展開該篇留言區並觸發討論區專屬掃光定位動畫
+            state.expandedPosts.add(postId);
+            focusForumTarget('post', postId, postId);
+            return;
+        }
+
+        if (action === 'new') {
+            state._urlHandled = true;
+            if (state.user) {
+                newPostModal.style.display = 'flex';
+                postTitleInput.focus();
+            } else {
+                requireLoginPrompt();
+            }
+            return;
+        }
+
+        if (q) {
+            state._urlHandled = true;
+            searchInput.value = q;
+            const results = buildForumSearchResults(q);
+            if (results.length > 0) {
+                focusForumTarget(results[0].type, results[0].id, results[0].postId);
+            }
         }
     }
 
