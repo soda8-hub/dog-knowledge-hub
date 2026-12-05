@@ -1,6 +1,6 @@
 // =========================================================
 // AI 狗狗品種圖像辨識引擎 (js/dog-ai-classifier.js)
-// 支援：上傳照片 / 即時鏡頭雙模式、按需載入 TF.js 不拖慢首頁、
+// 支援：上傳照片 / 即時鏡頭雙模式、取消重置恢復原樣、按需載入 TF.js、
 //       優先讀取本地 ./my_model/ 並自動備援 Teachable Machine 雲端連結、
 //       辨識結果自動串聯 breeds.html 品種百科精準跳轉
 // =========================================================
@@ -47,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewBox = document.getElementById('aiImagePreviewBox');
     const previewImg = document.getElementById('aiPreviewImg');
     const changePhotoBtn = document.getElementById('aiChangePhotoBtn');
+    const resetPhotoBtn = document.getElementById('aiResetPhotoBtn');
+    const clearResultsBtn = document.getElementById('aiClearResultsBtn');
 
     const webcamContainer = document.getElementById('aiWebcamContainer');
     const webcamPlaceholder = document.getElementById('aiWebcamPlaceholder');
@@ -211,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modeWebcamBtn) modeWebcamBtn.addEventListener('click', () => switchMode('webcam'));
 
     // =========================================================
-    // 2. 上傳照片辨識流程
+    // 2. 上傳照片辨識與取消重置流程
     // =========================================================
     async function handleImageFile(file) {
         if (!file || !file.type.startsWith('image/')) {
@@ -273,8 +275,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function resetClassifier() {
+        stopWebcam();
+        if (fileInput) fileInput.value = '';
+        if (previewImg) previewImg.src = '';
+        if (previewBox) previewBox.style.display = 'none';
+        if (dropZone) dropZone.style.display = 'flex';
+        if (resultsBox) resultsBox.style.display = 'none';
+        if (predictionsList) predictionsList.innerHTML = '';
+        if (breedLinkWrap) breedLinkWrap.innerHTML = '';
+        hideStatus();
+    }
+
     if (changePhotoBtn) {
         changePhotoBtn.addEventListener('click', () => fileInput.click());
+    }
+    if (resetPhotoBtn) {
+        resetPhotoBtn.addEventListener('click', resetClassifier);
+    }
+    if (clearResultsBtn) {
+        clearResultsBtn.addEventListener('click', resetClassifier);
     }
 
     // =========================================================
