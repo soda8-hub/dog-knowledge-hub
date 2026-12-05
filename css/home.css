@@ -1676,3 +1676,360 @@ body {
         color: #ffffff;
     }
 }
+
+/* =========================================================
+   21. AI 狗狗品種辨識卡片樣式 & 手機版依重要順序重排
+   ========================================================= */
+.ai-breed-card {
+    background: linear-gradient(160deg, #ffffff 0%, #f1faf4 100%) !important;
+    border: 2px solid #c8e6d4;
+    border-radius: 16px !important;
+    padding: 18px !important;
+    box-shadow: 0 6px 16px rgba(43, 74, 59, 0.08) !important;
+    text-align: left;
+    scroll-margin-top: 90px;
+}
+
+.ai-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.ai-card-header h3 {
+    margin: 0 !important;
+    font-size: 16px !important;
+    color: #2b4a3b !important;
+    white-space: nowrap;
+}
+
+.ai-model-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.ai-card-desc {
+    font-size: 13px !important;
+    color: #55665d !important;
+    line-height: 1.55 !important;
+    margin-bottom: 12px !important;
+}
+
+.ai-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #e8f3ec;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.ai-mode-btn {
+    border: none;
+    background: transparent;
+    color: #3f5c4c;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+
+.ai-mode-btn.active {
+    background: #ffffff;
+    color: #2d7a4f;
+    box-shadow: 0 2px 6px rgba(43, 74, 59, 0.14);
+}
+
+.ai-drop-zone {
+    border: 2px dashed #9ccfb0;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: #2d7a4f;
+    transition: all 0.2s ease;
+}
+
+.ai-drop-zone:hover,
+.ai-drop-zone.drag-over {
+    background: #ecfdf5;
+    border-color: #24b657;
+}
+
+.ai-drop-zone i {
+    font-size: 28px;
+    color: #24b657;
+}
+
+.ai-drop-zone span {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.ai-drop-zone small {
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+.ai-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-preview-box img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #d7e8de;
+}
+
+.ai-webcam-box {
+    width: 100%;
+    min-height: 190px;
+    border-radius: 12px;
+    background: #14261c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.ai-webcam-box canvas {
+    width: 100% !important;
+    max-width: 240px;
+    height: auto !important;
+    border-radius: 10px;
+    display: block;
+}
+
+.ai-webcam-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #a7c9b6;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+}
+
+.ai-webcam-placeholder i {
+    font-size: 28px;
+}
+
+.ai-webcam-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-primary-btn,
+.ai-secondary-btn,
+.ai-danger-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.ai-primary-btn {
+    background: #24b657;
+    color: #ffffff;
+}
+
+.ai-primary-btn:hover {
+    background: #1d9a48;
+}
+
+.ai-secondary-btn {
+    background: #e8f5ee;
+    color: #2b4a3b;
+    border: 1px solid #c3e2cf;
+}
+
+.ai-secondary-btn:hover {
+    background: #d7eee1;
+}
+
+.ai-danger-btn {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.ai-danger-btn:hover {
+    background: #dc2626;
+}
+
+.ai-status-msg {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.ai-status-msg.is-error {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.ai-results-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #c8e6d4;
+}
+
+.ai-results-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2b4a3b;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-predictions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ai-pred-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-pred-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.ai-pred-row.is-top .ai-pred-name {
+    font-weight: 800;
+    color: #15803d;
+}
+
+.ai-pred-pct {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.ai-pred-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #e2ece6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.ai-pred-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #94a3b8;
+    transition: width 0.25s ease;
+}
+
+.ai-pred-row.is-top .ai-pred-bar-fill {
+    background: linear-gradient(90deg, #2d7a4f, #24b657);
+}
+
+.ai-pred-row.is-second .ai-pred-bar-fill {
+    background: #38bdf8;
+}
+
+.ai-breed-link-wrap {
+    margin-top: 12px;
+}
+
+.ai-breed-link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2d7a4f, #24b657);
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 3px 10px rgba(36, 182, 87, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-breed-link-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(36, 182, 87, 0.35);
+}
+
+.ai-breed-link-btn.is-secondary {
+    background: #f0f9ff;
+    color: #0369a1 !important;
+    border: 1px solid #bae6fd;
+    box-shadow: none;
+}
+
+/* 手機與縮小瀏覽器 (<= 768px)：依重要順序重新排列首頁各區塊 */
+@media screen and (max-width: 768px) {
+    /* 展開右側欄外框，讓每日小知識與 AI 辨識能各自獨立參與主欄重要順序排序 */
+    #right-other {
+        display: contents !important;
+    }
+
+    .ai-breed-card {
+        width: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 重要度順序：1.橫幅與快導 -> 2.八大分類探索 -> 3.AI品種辨識 -> 4.討論區精選 -> 5.每日小知識 -> 6.相關新聞 */
+    #carousel-banner     { order: 1 !important; }
+    .icon-grid-container { order: 2 !important; }
+    .ai-breed-card       { order: 3 !important; }
+    .home-forum-preview  { order: 4 !important; }
+    .daily-fact-card     { order: 5 !important; }
+    .news-container      { order: 6 !important; }
+}
