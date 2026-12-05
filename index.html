@@ -50,22 +50,32 @@
             </div>
 
             <div class="login-btn" id="loginBtn">
-                <span id="loginBtnText">👤 登入 / 註冊</span>
+                <span id="loginBtnText"><i class="fas fa-user"></i> 登入 / 註冊</span>
             </div>
 
             <!-- 手機版漢堡選單按鈕 -->
-            <button class="hamburger-menu" id="hamburgerMenu" aria-label="開啟選單">☰</button>
+            <button class="hamburger-menu" id="hamburgerMenu" type="button" aria-label="開啟選單">
+                <i class="fas fa-bars"></i>
+            </button>
         </div>
 
         <ul id="itemList" style="display: none;"></ul>
     </header>
 
     <nav class="main-nav" id="mainNav">
+        <!-- 手機版專用頂部標題列與明顯關閉叉叉鈕 (桌面版隱藏) -->
+        <div class="mobile-nav-header">
+            <span class="mobile-nav-title"><i class="fas fa-paw ic-green"></i> 網站導覽</span>
+            <button type="button" class="mobile-nav-close" id="mobileNavClose" aria-label="關閉選單">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
         <a href="breeds.html">品種</a>
 
         <div class="nav-filter">
             <section id="filter-section" class="filter-section">
-                <h3>🔍 尋找命定狗狗</h3>
+                <h3><i class="fas fa-search ic-green"></i> 尋找命定狗狗</h3>
 
                 <div class="filter-group">
                     <span class="filter-title">1. 選擇體型</span>
@@ -132,60 +142,64 @@
         <section id="carousel-banner" class="reveal-card">
             <div class="carousel-container">
                 <div class="carousel-track" id="carousel-track">
-                    <img src="images/banner-1.jpg" alt="橫幅輪播1" class="carousel-slide">
-                    <img src="images/banner-2.jpg" alt="橫幅輪播2" class="carousel-slide">
-                    <img src="images/banner-3.jpg" alt="橫幅輪播3" class="carousel-slide">
+                    <img src="images/banner-1.jpg" alt="橫幅輪播1" class="carousel-slide" draggable="false">
+                    <img src="images/banner-2.jpg" alt="橫幅輪播2" class="carousel-slide" draggable="false">
+                    <img src="images/banner-3.jpg" alt="橫幅輪播3" class="carousel-slide" draggable="false">
                 </div>
-                <button id="prev-btn" class="carousel-btn prev">←</button>
-                <button id="next-btn" class="carousel-btn next">→</button>
+                <button id="prev-btn" class="carousel-btn prev" type="button" aria-label="上一張">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="next-btn" class="carousel-btn next" type="button" aria-label="下一張">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
                 <div class="carousel-dots" id="carousel-dots"></div>
             </div>
 
             <!-- 輕巧型「快速傳送門膠囊列」 -->
             <div class="quick-jump-bar">
-                <span class="jump-label">📌 快速導覽：</span>
-                <a href="#news-section" class="jump-pill smooth-scroll">📢 相關新聞</a>
-                <a href="#dailyFactCard" class="jump-pill smooth-scroll">💡 每日小知識</a>
-                <a href="#discussion-section" class="jump-pill smooth-scroll">💬 熱門討論區</a>
+                <span class="jump-label"><i class="fas fa-thumbtack ic-amber"></i> 快速導覽：</span>
+                <a href="#news-section" class="jump-pill smooth-scroll"><i class="fas fa-bullhorn ic-green"></i> 相關新聞</a>
+                <a href="#dailyFactCard" class="jump-pill smooth-scroll"><i class="fas fa-lightbulb ic-amber"></i> 每日小知識</a>
+                <a href="#discussion-section" class="jump-pill smooth-scroll"><i class="fas fa-comments ic-blue"></i> 熱門討論區</a>
             </div>
         </section>
 
         <!-- 2. 熱門探索八大入口 -->
         <section class="icon-grid-container reveal-card">
             <div class="grid-header">
-                <h3>✨ 熱門探索</h3>
+                <h3><i class="fas fa-compass ic-green"></i> 熱門探索</h3>
             </div>
             <div class="icon-grid">
                 <a href="breeds.html" class="grid-item">
-                    <div class="img-box">🐕</div>
+                    <div class="img-box grid-ic-breeds"><i class="fas fa-dog"></i></div>
                     <p>品種</p>
                 </a>
                 <a href="medical.html" class="grid-item">
-                    <div class="img-box">🏥</div>
+                    <div class="img-box grid-ic-medical"><i class="fas fa-briefcase-medical"></i></div>
                     <p>醫療飲食</p>
                 </a>
                 <a href="food.html" class="grid-item">
-                    <div class="img-box">🦴</div>
+                    <div class="img-box grid-ic-food"><i class="fas fa-bone"></i></div>
                     <p>飼料</p>
                 </a>
                 <a href="behavior.html" class="grid-item">
-                    <div class="img-box">🎾</div>
+                    <div class="img-box grid-ic-behavior"><i class="fas fa-paw"></i></div>
                     <p>行為</p>
                 </a>
                 <a href="age.html" class="grid-item">
-                    <div class="img-box">⏳</div>
+                    <div class="img-box grid-ic-age"><i class="fas fa-hourglass-half"></i></div>
                     <p>年紀狀況</p>
                 </a>
                 <a href="supplies.html" class="grid-item">
-                    <div class="img-box">🪢</div>
+                    <div class="img-box grid-ic-supplies"><i class="fas fa-shopping-bag"></i></div>
                     <p>寵物用品</p>
                 </a>
                 <a href="care.html" class="grid-item">
-                    <div class="img-box">🛁</div>
+                    <div class="img-box grid-ic-care"><i class="fas fa-bath"></i></div>
                     <p>照顧方法</p>
                 </a>
                 <a href="exercise.html" class="grid-item">
-                    <div class="img-box">🥏</div>
+                    <div class="img-box grid-ic-exercise"><i class="fas fa-running"></i></div>
                     <p>運動</p>
                 </a>
             </div>
@@ -194,7 +208,7 @@
         <!-- 3. 相關新聞區 -->
         <section class="news-container reveal-card" id="news-section">
             <div class="grid-header">
-                <h3 class="news-title">📢 相關新聞</h3>
+                <h3 class="news-title"><i class="fas fa-newspaper ic-green"></i> 相關新聞</h3>
             </div>
 
             <ul class="news-list" id="newsList"></ul>
@@ -207,30 +221,34 @@
         <!-- 4. 右側欄：站內快訊與每日小知識 -->
         <section id="right-other" class="reveal-card">
             <div class="announcements desktop-only-announcement">
-                <h3>📌 站內快訊</h3>
-                <p><a href="#news-section" class="sidebar-link smooth-scroll">📰 前往最新相關新聞</a></p>
-                <p style="margin-top: 8px;"><a href="#discussion-section" class="sidebar-link smooth-scroll">💬 前往毛孩討論區</a></p>
+                <h3><i class="fas fa-thumbtack ic-amber"></i> 站內快訊</h3>
+                <p><a href="#news-section" class="sidebar-link smooth-scroll"><i class="fas fa-newspaper ic-green"></i> 前往最新相關新聞</a></p>
+                <p style="margin-top: 8px;"><a href="#discussion-section" class="sidebar-link smooth-scroll"><i class="fas fa-comments ic-blue"></i> 前往毛孩討論區</a></p>
             </div>
 
-            <!-- 🌟 每日汪星人小知識：標題固定單行，連結按鈕獨立於下一行靠右 -->
+            <!-- 每日汪星人小知識：每次載入皆隨機抽取 -->
             <div class="daily-fact-card" id="dailyFactCard">
                 <div class="fact-header">
-                    <h3>💡 每日汪星人小知識</h3>
-                    <a href="medical.html?focus=寵物晶片" id="factCategoryLink" class="fact-badge" title="點擊直達該知識卡片">🔗 看寵物晶片 ➔</a>
+                    <h3><i class="fas fa-lightbulb ic-amber"></i> 每日汪星人小知識</h3>
+                    <a href="medical.html?focus=寵物晶片" id="factCategoryLink" class="fact-badge" title="點擊直達該知識卡片">
+                        <i class="fas fa-link"></i> 看寵物晶片 <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
-                <p id="dogFactText" class="fact-content">狗狗的鼻紋就像人類的指紋一樣，每一隻都是獨一無二的，甚至可以用來結合寵物晶片作為身分識別喔！🐾</p>
+                <p id="dogFactText" class="fact-content">載入每日小知識中...</p>
                 <div class="fact-footer">
-                    <span id="factCounter" class="fact-counter">第 1 / 12 則</span>
-                    <button id="nextFactBtn" class="fact-btn">🎲 換一個冷知識</button>
+                    <span id="factCounter" class="fact-counter">第 1 / 18 則</span>
+                    <button id="nextFactBtn" class="fact-btn" type="button">
+                        <i class="fas fa-random"></i> 換一個冷知識
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- 5. 首頁下方：毛孩交流討論區精選預覽 (由右側站內快訊平滑捲動直達，點擊貼文進入 forum.html) -->
+        <!-- 5. 首頁下方：毛孩交流討論區精選預覽 -->
         <section class="home-forum-preview reveal-card" id="discussion-section">
             <div class="forum-preview-header">
                 <div class="forum-preview-title-group">
-                    <h3><i class="fas fa-comments"></i> 毛孩交流討論區</h3>
+                    <h3><i class="fas fa-comments ic-green"></i> 毛孩交流討論區</h3>
                     <p>即時瀏覽毛孩家長的最新分享與提問，點擊貼文即可參與留言互動</p>
                 </div>
                 <div class="forum-preview-controls">
@@ -276,10 +294,9 @@
             <span class="close-modal" id="closeModal">×</span>
 
             <div id="step1-login">
-                <h2 class="modal-title">🐾 歡迎來到狗狗友善知識網</h2>
+                <h2 class="modal-title"><i class="fas fa-paw ic-green"></i> 歡迎來到狗狗友善知識網</h2>
                 <p class="modal-subtitle">請輸入 Email 與密碼進行登入或註冊</p>
                 <input type="email" id="authEmail" class="modal-input" placeholder="請輸入 Email (如: test@gmail.com)" autocomplete="off" data-lpignore="true" required>
-                <!-- 更新後的密碼輸入框與 Font Awesome 眼睛圖示 -->
                 <div style="position: relative; margin-bottom: 15px;">
                     <input type="text" id="authPassword" class="modal-input" placeholder="請設定 8 碼以上密碼" autocomplete="off" data-lpignore="true" style="-webkit-text-security: disc; text-security: disc; margin-bottom: 0; padding-right: 40px;" required>
                     <i id="togglePassword" class="fas fa-eye-slash" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #888; font-size: 16px;" title="顯示密碼"></i>
@@ -291,38 +308,34 @@
             </div>
 
             <div id="step2-verify" style="display: none;">
-                <h2 class="modal-title">🔐 安全驗證</h2>
+                <h2 class="modal-title"><i class="fas fa-shield-alt ic-green"></i> 安全驗證</h2>
                 <p class="modal-subtitle">請輸入剛才彈出的 6 位數展示驗證碼</p>
                 <div class="otp-container">
                     <input type="text" id="otpCode" class="modal-input otp-input" placeholder="輸入 6 碼驗證碼" maxlength="6" autocomplete="one-time-code">
                 </div>
-                <!-- 倒數計時顯示區塊 -->
                 <div id="otpTimerDisplay" style="text-align: center; color: #d9534f; font-size: 14px; font-weight: bold; margin-bottom: 15px;">
                     剩餘時間：60 秒
                 </div>
-
-                <!-- 重新發送驗證碼按鈕 -->
                 <div style="text-align: center; margin-bottom: 15px;">
                     <span id="resendCodeBtn" style="color: #24b657; font-size: 13px; cursor: pointer; text-decoration: underline;">沒收到或輸入錯誤嗎？重新發送驗證碼</span>
                 </div>
-
                 <button id="verifyLoginBtn" class="modal-btn primary-btn">驗證並登入</button>
                 <button id="backToLoginBtn" class="modal-btn text-btn">上一步</button>
             </div>
 
             <div id="step3-profile" style="display: none;">
-                <h2 class="modal-title" id="profileModalTitle">🎉 登入成功！領取你的身分證</h2>
+                <h2 class="modal-title" id="profileModalTitle"><i class="fas fa-id-card ic-green"></i> 登入成功！領取你的身分證</h2>
                 <p class="modal-subtitle" id="profileModalSubtitle">在討論區，我們使用匿名保護您的隱私（支援隨時點擊右上角修改）</p>
 
                 <div style="background: #f0f7f3; border-left: 4px solid #387c59; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #2b4a3b; margin-bottom: 16px; text-align: left;">
-                    💡 <strong>支援隨時編輯：</strong>設定完成後，您隨時可點擊網頁右上角的個人按鈕，重新修改暱稱與增減毛孩品種！
+                    <i class="fas fa-lightbulb ic-amber"></i> <strong>支援隨時編輯：</strong>設定完成後，您隨時可點擊網頁右上角的個人按鈕，重新修改暱稱與增減毛孩品種！
                 </div>
 
                 <div class="profile-group">
                     <label>你的專屬暱稱：</label>
                     <div class="nickname-box">
                         <input type="text" id="profileNickname" class="modal-input" value="毛孩好朋友">
-                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱">🎲</button>
+                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱"><i class="fas fa-dice"></i></button>
                     </div>
                 </div>
 
@@ -330,17 +343,17 @@
                     <label>你的飼養狀態：</label>
                     <div class="status-cards">
                         <div class="status-card" data-status="false" id="statusNoPet">
-                            🌱 準備養狗/做功課
+                            <i class="fas fa-seedling ic-green"></i> 準備養狗/做功課
                         </div>
                         <div class="status-card active" data-status="true" id="statusHasPet">
-                            🐶 我是毛孩家長
+                            <i class="fas fa-paw ic-amber"></i> 我是毛孩家長
                         </div>
                     </div>
                 </div>
 
                 <div id="petSelectorArea" class="pet-selector-area">
                     <div id="petList"></div>
-                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button">➕ 新增其他品種</button>
+                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button"><i class="fas fa-plus"></i> 新增其他品種</button>
                 </div>
 
                 <button id="finishProfileBtn" class="modal-btn primary-btn" type="button" style="margin-top: 20px;">完成設定，開始探索！</button>
@@ -360,7 +373,7 @@
     <script src="js/filter.js"></script>
     <script src="js/news-pagination.js"></script>
 
-    <!-- 網站生動化、固定縮小 Header 與快速導覽腳本 -->
+    <!-- 網站生動化、固定縮小 Header、手機選單與隨機小知識腳本 -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const mainHeader = document.getElementById('main-header');
@@ -402,43 +415,66 @@
                 });
             });
 
-            // 4. 手機版漢堡選單與遮罩控制
+            // 4. 手機版漢堡選單、右上角叉叉鈕與空白遮罩控制
             const hamburger = document.getElementById('hamburgerMenu');
             const mainNav = document.getElementById('mainNav');
             const navOverlay = document.getElementById('navOverlay');
+            const mobileNavClose = document.getElementById('mobileNavClose');
 
-            function closeMobileNav() {
-                if (mainNav) mainNav.classList.remove('active');
-                if (navOverlay) navOverlay.classList.remove('active');
-                if (hamburger) hamburger.textContent = '☰';
+            function setMobileNavState(isOpen) {
+                if (mainNav) mainNav.classList.toggle('active', isOpen);
+                if (navOverlay) navOverlay.classList.toggle('active', isOpen);
+                if (hamburger) {
+                    hamburger.innerHTML = isOpen
+                        ? '<i class="fas fa-times"></i>'
+                        : '<i class="fas fa-bars"></i>';
+                    hamburger.setAttribute('aria-label', isOpen ? '關閉選單' : '開啟選單');
+                }
             }
 
             if (hamburger && mainNav) {
                 hamburger.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const isOpen = mainNav.classList.toggle('active');
-                    if (navOverlay) navOverlay.classList.toggle('active', isOpen);
-                    hamburger.textContent = isOpen ? '✕' : '☰';
+                    const willOpen = !mainNav.classList.contains('active');
+                    setMobileNavState(willOpen);
                 });
-                if (navOverlay) {
-                    navOverlay.addEventListener('click', closeMobileNav);
+                if (mobileNavClose) {
+                    mobileNavClose.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        setMobileNavState(false);
+                    });
                 }
+                if (navOverlay) {
+                    navOverlay.addEventListener('click', () => setMobileNavState(false));
+                }
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && mainNav.classList.contains('active')) {
+                        setMobileNavState(false);
+                    }
+                });
             }
 
-            // 5. 優雅跳轉版：12 則每日汪星人小知識（使用 ?focus= 參數觸發森林綠呼吸邊框，告別刺眼螢光筆！）
+            // 5. 每日汪星人小知識：擴充至 18 則（納入照顧與醫療新資料），每次載入自動隨機抽題
             const dogFacts = [
-                { text: "狗狗的鼻紋就像人類的指紋一樣，每一隻都是獨一無二的，甚至可以用來結合寵物晶片作為身分識別喔！🐾", tag: "🔗 看寵物晶片 ➔", link: "medical.html?focus=寵物晶片" },
-                { text: "狗狗搖尾巴不一定代表開心！尾巴偏向「右邊」通常是開心，偏向「左邊」可能代表緊張或警戒。🐕", tag: "🔗 看尾巴肢體 ➔", link: "behavior.html?focus=尾巴" },
-                { text: "巧克力和葡萄對狗狗來說是劇毒！哪怕只是幾顆葡萄乾，都可能引發急性腎衰竭，務必收好。🍫", tag: "🔗 看中毒食材 ➔", link: "medical.html?focus=葡萄與葡萄乾" },
-                { text: "拉布拉多體內常帶有 POMC 基因缺陷，這會讓牠們天生貪吃、永遠覺得沒吃飽，飼主必須嚴格控管體重！🦴", tag: "🔗 看拉布拉多 ➔", link: "breeds.html?focus=拉布拉多" },
-                { text: "許多人喜歡餵狗狗吃雞骨頭，但煮熟的骨頭咬碎後邊緣極為鋒利，非常容易刺穿狗狗的食道與腸胃！⚠️", tag: "🔗 看高風險食物 ➔", link: "medical.html?focus=熟骨頭" },
-                { text: "無糖口香糖與部分花生醬常見的「木糖醇」，會導致狗狗胰島素大量分泌、血糖驟降，並造成嚴重肝損傷！🥜", tag: "🔗 看木糖醇危害 ➔", link: "medical.html?focus=木糖醇" },
-                { text: "高頻急促的「呃...汪！」通常是狗狗在主人回家或準備出門玩耍時的「興奮吠叫」，可以透過聲音頻率解讀情緒喔！🎵", tag: "🔗 聽興奮吠叫 ➔", link: "behavior.html?focus=興奮吠叫" },
-                { text: "小型犬如吉娃娃代謝極快，建議一天分 3～4 餐餵食；且因為耐寒力差，冬天出門一定要注意穿衣保暖！🧥", tag: "🔗 看吉娃娃養護 ➔", link: "breeds.html?focus=吉娃娃" },
-                { text: "黃金獵犬天性溫順愛游泳，但因為耳朵下垂蓋住耳道，每次游泳或洗澡後務必徹底擦乾耳朵，預防發炎！🛁", tag: "🔗 看黃金獵犬 ➔", link: "breeds.html?focus=黃金獵犬" },
-                { text: "狗狗幼年需完成「核心疫苗」（包含犬瘟熱、狂犬病等），且年滿一歲後每年仍需定期補強一次基礎疫苗！💉", tag: "🔗 看疫苗接種 ➔", link: "medical.html?focus=疫苗接種" },
-                { text: "洋蔥、大蒜、韭菜等蔥類植物含有硫化物，會破壞狗狗的紅血球並造成危險的溶血性貧血，絕對不可誤食！🧅", tag: "🔗 看蔥類植物 ➔", link: "medical.html?focus=蔥類植物" },
-                { text: "貴賓犬與比熊犬毛捲親人、較不易掉毛，但玩具型貴賓易有漸進性視網膜萎縮，日常也務必天天幫牠們刷牙！🪥", tag: "🔗 看貴賓與比熊 ➔", link: "breeds.html?focus=貴賓犬" }
+                { text: "狗狗的鼻紋就像人類的指紋一樣，每一隻都是獨一無二的，甚至可以用來結合寵物晶片作為身分識別喔！🐾", tag: "看寵物晶片", link: "medical.html?focus=寵物晶片" },
+                { text: "狗狗搖尾巴不一定代表開心！尾巴偏向「右邊」通常是開心，偏向「左邊」可能代表緊張或警戒。🐕", tag: "看尾巴肢體", link: "behavior.html?focus=尾巴" },
+                { text: "巧克力和葡萄對狗狗來說是劇毒！哪怕只是幾顆葡萄乾，都可能引發急性腎衰竭，務必收好。🍫", tag: "看中毒食材", link: "medical.html?focus=葡萄與葡萄乾" },
+                { text: "拉布拉多體內常帶有 POMC 基因缺陷，這會讓牠們天生貪吃、永遠覺得沒吃飽，飼主必須嚴格控管體重！🦴", tag: "看拉布拉多", link: "breeds.html?focus=拉布拉多" },
+                { text: "許多人喜歡餵狗狗吃雞骨頭，但煮熟的骨頭咬碎後邊緣極為鋒利，非常容易刺穿狗狗的食道與腸胃！", tag: "看高風險食物", link: "medical.html?focus=熟骨頭" },
+                { text: "無糖口香糖與部分花生醬常見的「木糖醇」，會導致狗狗胰島素大量分泌、血糖驟降，並造成嚴重肝損傷！🥜", tag: "看木糖醇危害", link: "medical.html?focus=木糖醇" },
+                { text: "高頻急促的「呃...汪！」通常是狗狗在主人回家或準備出門玩耍時的「興奮吠叫」，可以透過聲音頻率解讀情緒喔！🎵", tag: "聽興奮吠叫", link: "behavior.html?focus=興奮吠叫" },
+                { text: "小型犬如吉娃娃代謝極快，建議一天分 3～4 餐餵食；且因為耐寒力差，冬天出門一定要注意穿衣保暖！🧥", tag: "看吉娃娃養護", link: "breeds.html?focus=吉娃娃" },
+                { text: "黃金獵犬天性溫順愛游泳，但因為耳朵下垂蓋住耳道，每次游泳或洗澡後務必徹底擦乾耳朵，預防發炎！🛁", tag: "看黃金獵犬", link: "breeds.html?focus=黃金獵犬" },
+                { text: "狗狗幼年需從 6～8 週齡起接種五合一等「核心疫苗」至 16 週齡，滿 1 歲補強後可依指南每 3 年補強一次！", tag: "看疫苗接種", link: "medical.html?focus=疫苗接種" },
+                { text: "洋蔥、大蒜、韭菜等蔥類植物含有硫化物，會破壞狗狗的紅血球並造成危險的溶血性貧血，絕對不可誤食！🧅", tag: "看蔥類植物", link: "medical.html?focus=蔥類植物" },
+                { text: "貴賓犬與比熊犬毛捲親人、較不易掉毛，但玩具型貴賓易有漸進性視網膜萎縮，日常也務必天天幫牠們刷牙！", tag: "看貴賓與比熊", link: "breeds.html?focus=貴賓犬" },
+                // 新增：照顧類別與醫學類別補充小知識
+                { text: "狗狗沒有汗腺、主要靠喘氣散熱！環境超過 35°C 須加強降溫、低於 10°C 須保暖；法鬥等短吻犬或寒帶犬更建議不超過 30°C。", tag: "看溫濕度控制", link: "care.html?focus=溫濕度與通風控制" },
+                { text: "使用籠具時，空間須讓狗狗能完全站立、轉身與伸展；底網縫隙應小於腳掌寬度並加設腳踏墊，才能預防趾間炎與關節受傷！", tag: "看籠具安全", link: "care.html?focus=活動空間與籠具安全" },
+                { text: "依生長階段安排餵食：3～4 個月大幼犬每日至少 3 次、成犬每日固定 1～2 次，且活動區務必 24 小時提供乾淨飲水！", tag: "看餵食頻率", link: "care.html?focus=每日餵食與飲水頻率" },
+                { text: "依法飼主必須完成寵物登記、晶片植入，並於狗狗滿 3 個月齡起每年補強狂犬病疫苗，未依規定最高可罰 3 萬至 15 萬元喔！", tag: "看法定防疫", link: "medical.html?focus=法定強制防疫" },
+                { text: "防範蚊蟲傳播的高致死率心絲蟲，預防藥須每 30 天按時投藥 1 次；跳蚤、壁蝨等體外驅蟲藥則每 1～3 個月投藥 1 次。", tag: "看寄生蟲預防", link: "medical.html?focus=寄生蟲預防" },
+                { text: "若狗狗體溫超過 39.5°C、出現中暑癱軟、急性腹瀉或持續咳嗽，都屬於急重症就醫指標，務必立刻帶往動物醫院處置！", tag: "看急重症指標", link: "medical.html?focus=急重症就醫指標" }
             ];
 
             const factText = document.getElementById('dogFactText');
@@ -448,7 +484,34 @@
             const factCounter = document.getElementById('factCounter');
 
             if (nextFactBtn && factText && factCard) {
-                let currentIndex = 0;
+                function renderFact(index, withAnim) {
+                    const item = dogFacts[index];
+                    if (withAnim) {
+                        factCard.classList.remove('pop-anim');
+                        void factCard.offsetWidth;
+                        factCard.classList.add('pop-anim');
+                    }
+                    factText.textContent = item.text;
+                    if (factCategoryLink) {
+                        factCategoryLink.innerHTML = `<i class="fas fa-link"></i> ${item.tag} <i class="fas fa-arrow-right"></i>`;
+                        factCategoryLink.href = item.link;
+                    }
+                    if (factCounter) {
+                        factCounter.textContent = `第 ${index + 1} / ${dogFacts.length} 則`;
+                    }
+                    try { sessionStorage.setItem('lastDogFactIndex', String(index)); } catch (e) {}
+                }
+
+                // 進站隨機抽一則（避開上次剛看過的那一則）
+                let lastSaved = -1;
+                try { lastSaved = parseInt(sessionStorage.getItem('lastDogFactIndex'), 10); } catch (e) {}
+                let currentIndex;
+                do {
+                    currentIndex = Math.floor(Math.random() * dogFacts.length);
+                } while (dogFacts.length > 1 && currentIndex === lastSaved);
+
+                renderFact(currentIndex, false);
+
                 nextFactBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     let newIndex;
@@ -456,25 +519,13 @@
                         newIndex = Math.floor(Math.random() * dogFacts.length);
                     } while (newIndex === currentIndex);
                     currentIndex = newIndex;
-
-                    factCard.classList.remove('pop-anim');
-                    void factCard.offsetWidth;
-                    factCard.classList.add('pop-anim');
-
-                    factText.textContent = dogFacts[currentIndex].text;
-                    if (factCategoryLink) {
-                        factCategoryLink.textContent = dogFacts[currentIndex].tag;
-                        factCategoryLink.href = dogFacts[currentIndex].link;
-                    }
-                    if (factCounter) {
-                        factCounter.textContent = `第 ${currentIndex + 1} / ${dogFacts.length} 則`;
-                    }
+                    renderFact(currentIndex, true);
                 });
             }
 
-            // 6. 點擊畫面冒出「可愛狗腳印 🐾」互動彩蛋
+            // 6. 點擊畫面冒出「可愛狗腳印 🐾」互動彩蛋（保留 Emoji 增加親切感）
             document.addEventListener('click', (e) => {
-                if (e.target.closest('.modal-content') || e.target.closest('.searchBar') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+                if (e.target.closest('.modal-content') || e.target.closest('.searchBar') || e.target.closest('.carousel-container') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
                 const paw = document.createElement('span');
                 paw.className = 'click-paw';
                 paw.textContent = '🐾';
