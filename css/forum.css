@@ -1382,3 +1382,217 @@ main.forum-main-container {
     max-width: 480px;
     margin: 6px 0 8px;
 }
+
+/* =========================================================
+   13. 討論區日期篩選 & 個人足跡專屬搜尋／排序／日期篩選樣式
+   ========================================================= */
+.forum-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.forum-date-filter-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.forum-mini-select {
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1f2937;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.forum-mini-select:hover,
+.forum-mini-select:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.custom-date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid #dbe7e0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.custom-date-label {
+    font-weight: 600;
+    color: #2d7a4f;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.date-input {
+    padding: 5px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1f2937;
+    background: #ffffff;
+    outline: none;
+    font-family: inherit;
+}
+
+.date-input:focus {
+    border-color: #0284c7;
+}
+
+.date-sep {
+    color: #64748b;
+    font-size: 12.5px;
+}
+
+.mini-reset-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+}
+
+.mini-reset-btn:hover {
+    border-color: #0284c7;
+    color: #0284c7;
+    background: #f0f9ff;
+}
+
+/* 我的足跡工具列 */
+.activity-toolbar {
+    background: #f8fbf9;
+    border: 1px solid #dcebe2;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.activity-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 5px 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.activity-search-box:focus-within {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.activity-search-box i {
+    color: #64748b;
+    font-size: 13.5px;
+}
+
+.activity-search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 4px 2px;
+    color: #1e293b;
+    background: transparent;
+}
+
+.activity-search-clear {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.activity-filters-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.activity-filter-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.activity-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: #64748b;
+    padding-top: 4px;
+    border-top: 1px dashed #dcebe2;
+}
+
+.activity-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 5px;
+    flex-wrap: wrap;
+}
+
+.activity-item-meta i {
+    margin-right: 3px;
+}
+
+.activity-item-meta .fa-heart {
+    color: #e11d48;
+}
+
+@media (max-width: 768px) {
+    .forum-right-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .activity-filters-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .activity-filter-item {
+        justify-content: space-between;
+    }
+
+    .activity-filter-item .forum-mini-select {
+        flex: 1;
+    }
+}
