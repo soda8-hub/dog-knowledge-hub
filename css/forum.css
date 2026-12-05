@@ -1,0 +1,1069 @@
+@charset "UTF-8";
+
+/* =========================================================
+   毛孩交流討論區專屬樣式 (css/forum.css)
+   ========================================================= */
+.forum-page-body {
+    background-color: #f6f8f5;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* 1. 頂部 Header */
+.forum-top-header {
+    background: linear-gradient(135deg, #2d7a4f 0%, #24b657 100%);
+    color: #ffffff;
+    padding: 16px 24px;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    text-align: left;
+    animation: none;
+}
+
+.forum-header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.forum-brand-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.forum-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.forum-back-home:hover {
+    background: #ffffff;
+    color: #2d7a4f !important;
+    text-decoration: none !important;
+}
+
+.forum-brand-title h1 {
+    font-size: 24px;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.forum-brand-title p {
+    font-size: 13px;
+    margin: 2px 0 0;
+    opacity: 0.9;
+}
+
+.forum-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.forum-primary-btn,
+.forum-outline-btn {
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.forum-primary-btn {
+    background: #f59e0b;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+}
+
+.forum-primary-btn:hover {
+    background: #d97706;
+    transform: translateY(-2px);
+}
+
+.forum-outline-btn {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.forum-outline-btn:hover,
+.forum-outline-btn.active {
+    background: #ffffff;
+    color: #2d7a4f;
+}
+
+/* 2. 專屬控制列 (獨立搜尋 + 分類 + 排序) */
+.forum-control-bar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e3ece6;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    padding: 14px 20px;
+    margin: 0 0 24px 0 !important;
+    border-radius: 0 !important;
+}
+
+.forum-control-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 討論區獨立搜尋欄 */
+.forum-search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.forum-search-box {
+    display: flex;
+    align-items: center;
+    background: #f3f7f4;
+    border: 2px solid #d4e6da;
+    border-radius: 14px;
+    padding: 4px 6px 4px 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.forum-search-box:focus-within {
+    background: #ffffff;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+}
+
+.forum-search-icon {
+    color: #6b7280;
+    margin-right: 10px;
+}
+
+#forumSearchInput {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    padding: 8px 4px;
+    outline: none;
+    color: #1f2937;
+}
+
+.forum-search-clear {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 6px 8px;
+    font-size: 14px;
+}
+
+.forum-search-submit {
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.forum-search-submit:hover {
+    background: #0369a1;
+}
+
+.forum-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #d1e3d8;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    max-height: 340px;
+    overflow-y: auto;
+    z-index: 1100;
+}
+
+.forum-search-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.forum-search-item:last-child {
+    border-bottom: none;
+}
+
+.forum-search-item:hover,
+.forum-search-item.kb-active {
+    background: #e0f2fe;
+    border-left: 4px solid #0284c7;
+}
+
+.fsi-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #1e293b;
+}
+
+.fsi-type-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.fsi-type-tag.type-post { background: #0284c7; }
+.fsi-type-tag.type-comment { background: #f59e0b; }
+
+.fsi-snippet {
+    font-size: 12.5px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 分類與排序列 */
+.forum-filter-sort-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.forum-category-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cat-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #d1dfd6;
+    background: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cat-pill:hover {
+    border-color: #24b657;
+    color: #24b657;
+}
+
+.cat-pill.active {
+    background: #24b657;
+    border-color: #24b657;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(36, 182, 87, 0.25);
+}
+
+.forum-sort-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.forum-sort-box select {
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 14px;
+    color: #1f2937;
+    cursor: pointer;
+    outline: none;
+}
+
+/* 3. 主容器 */
+.forum-main-container {
+    max-width: 920px;
+    margin: 0 auto 60px;
+    padding: 0 16px;
+}
+
+.forum-feed-section,
+.my-activity-panel {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-bottom: 24px !important;
+}
+
+.forum-stats-bar {
+    font-size: 13.5px;
+    color: #64748b;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.forum-loading,
+.forum-empty {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* 4. 貼文卡片設計 */
+.forum-posts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.post-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e2ece5;
+    padding: 22px 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    position: relative;
+    overflow: visible;
+    scroll-margin-top: 140px;
+    transition: box-shadow 0.25s ease;
+}
+
+.post-card:hover {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.post-card.is-soft-deleted {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+}
+
+.deleted-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-style: italic;
+    font-size: 14.5px;
+    padding: 6px 0;
+}
+
+.post-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.post-author-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cat-badge {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+}
+
+.cat-badge.cat-分享 { background: #10b981; }
+.cat-badge.cat-提問 { background: #f59e0b; }
+.cat-badge.cat-聊天 { background: #0ea5e9; }
+.cat-badge.cat-求助 { background: #ef4444; }
+
+.author-name {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+.post-time {
+    font-size: 12.5px;
+    color: #94a3b8;
+}
+
+.delete-btn {
+    background: transparent;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.delete-btn:hover {
+    background: #fee2e2;
+}
+
+.post-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+}
+
+.post-body-text {
+    font-size: 15.5px;
+    color: #334155;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 14px;
+}
+
+/* 媒體區塊：WebP 圖片 & 影片播放器 */
+.post-media-image {
+    margin: 12px 0 14px;
+}
+
+.post-media-image img {
+    max-width: 100%;
+    max-height: 440px;
+    border-radius: 12px;
+    object-fit: cover;
+    cursor: zoom-in;
+    border: 1px solid #e2e8f0;
+    display: block;
+}
+
+.video-embed-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    margin: 12px 0 14px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f172a;
+}
+
+.video-embed-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-external-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    margin: 12px 0 14px;
+    color: #0369a1 !important;
+    font-size: 14px;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.video-external-card:hover {
+    background: #e0f2fe;
+    text-decoration: none !important;
+}
+
+/* 互動按鈕列 */
+.post-actions-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+}
+
+.action-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-chip-btn:hover {
+    background: #f1f5f9;
+}
+
+.action-chip-btn.liked {
+    background: #fff1f2;
+    border-color: #fda4af;
+    color: #e11d48;
+}
+
+.action-chip-btn.bookmarked {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #d97706;
+}
+
+/* 5. 留言區與巢狀回覆 */
+.comments-wrapper {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed #dce7df;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #f8fbf9;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #e2ece5;
+}
+
+.comment-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.comment-textarea {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 42px;
+    font-family: inherit;
+    outline: none;
+}
+
+.comment-textarea:focus {
+    border-color: #24b657;
+}
+
+.comment-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.comment-img-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: #475569;
+    cursor: pointer;
+}
+
+.comment-submit-btn {
+    background: #24b657;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.comment-submit-btn:hover {
+    background: #1e9e4a;
+}
+
+.comment-item {
+    background: #ffffff;
+    border: 1px solid #edf2ef;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    position: relative;
+    scroll-margin-top: 150px;
+}
+
+.comment-item.is-reply {
+    margin-left: 28px;
+    background: #fafcfb;
+    border-left: 3px solid #94d3ac;
+}
+
+.comment-item.is-soft-deleted {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.comment-author {
+    font-weight: 700;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.comment-content {
+    font-size: 14.5px;
+    color: #334155;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 8px;
+}
+
+.comment-image-thumb {
+    max-width: 240px;
+    max-height: 200px;
+    border-radius: 8px;
+    cursor: zoom-in;
+    margin-bottom: 8px;
+    display: block;
+    border: 1px solid #e2e8f0;
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12.5px;
+}
+
+.mini-action-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12.5px;
+}
+
+.mini-action-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.mini-action-btn.liked { color: #e11d48; font-weight: bold; }
+.mini-action-btn.bookmarked { color: #d97706; font-weight: bold; }
+
+.reply-form-box {
+    margin-top: 10px;
+    margin-left: 28px;
+}
+
+/* 6. 個人足跡面板 */
+.my-activity-panel {
+    background: #ffffff !important;
+    border-radius: 18px !important;
+    padding: 22px !important;
+    border: 1px solid #d8e8dd !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06) !important;
+}
+
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.activity-header h3 {
+    margin: 0;
+    background: none;
+    padding: 0;
+    color: #1e3a2f;
+    font-size: 20px;
+}
+
+.activity-close-btn {
+    background: #f1f5f9;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #334155;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.activity-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+
+.act-tab {
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.act-tab.active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+}
+
+.tab-count {
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.12);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    margin-left: 4px;
+}
+
+.activity-item-card {
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.activity-item-card:hover {
+    background: #f0f9ff;
+    border-color: #7dd3fc;
+    transform: translateX(4px);
+}
+
+/* 7. 發文彈窗與 WebP 預覽 */
+.forum-modal-content {
+    max-width: 580px !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: left !important;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.req { color: #ef4444; }
+
+.post-category-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.select-cat-btn {
+    padding: 9px 6px;
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.select-cat-btn.active {
+    border-color: #24b657;
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.forum-textarea {
+    resize: vertical;
+    min-height: 110px;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.image-preview-wrap {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.image-preview-wrap img {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.preview-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.webp-badge {
+    font-size: 12px;
+    color: #047857;
+    background: #d1fae5;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.remove-preview-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.form-hint {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+
+/* 8. 圖片放大燈箱 */
+.image-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.image-lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 28px;
+    color: #ffffff;
+    font-size: 38px;
+    cursor: pointer;
+}
+
+/* =========================================================
+   🌟 9. 討論區專屬「雷達波紋 ＋ 琥珀掃光」定位動畫
+   (與百科頁面的「綠色放大彈跳＋橘色圖章」有明確視覺區分！)
+   ========================================================= */
+@keyframes forumRadarRipple {
+    0% {
+        box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.55), 0 0 0 0 rgba(245, 158, 11, 0.45);
+        background-color: #f0f9ff;
+    }
+    40% {
+        box-shadow: 0 0 0 10px rgba(2, 132, 199, 0), 0 0 0 18px rgba(245, 158, 11, 0.22);
+        background-color: #fffbeb;
+    }
+    75% {
+        box-shadow: 0 0 0 16px rgba(2, 132, 199, 0), 0 0 0 26px rgba(245, 158, 11, 0);
+        background-color: #f0f9ff;
+    }
+    100% {
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.14);
+        background-color: #ffffff;
+    }
+}
+
+@keyframes forumBeamSweep {
+    0% { transform: translateX(-120%) skewX(-22deg); opacity: 0; }
+    20% { opacity: 0.75; }
+    80% { opacity: 0.75; }
+    100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes forumFocusBadgeSlide {
+    0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
+    15% { opacity: 1; transform: translateY(0) scale(1); }
+    85% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+
+.forum-search-spotlight {
+    position: relative !important;
+    border-left: 6px solid #0284c7 !important;
+    border-color: #38bdf8 !important;
+    animation: forumRadarRipple 1.6s cubic-bezier(0.22, 1, 0.36, 1) 2 forwards !important;
+    overflow: hidden !important;
+    z-index: 30;
+}
+
+/* 斜角玻璃高光掃描光束 */
+.forum-search-spotlight::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.25), rgba(251, 191, 36, 0.28), transparent);
+    pointer-events: none;
+    animation: forumBeamSweep 1.3s ease-in-out 2 forwards;
+    z-index: 2;
+}
+
+/* 右上角討論區專屬青藍定位徽章 (動畫後自動優雅淡出) */
+.forum-search-spotlight::after {
+    content: "💬 討論區定位焦點";
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    pointer-events: none;
+    z-index: 10;
+    animation: forumFocusBadgeSlide 3.4s ease forwards;
+}
+
+/* =========================================================
+   10. 手機版 RWD 響應式調整
+   ========================================================= */
+@media (max-width: 768px) {
+    .forum-top-header {
+        padding: 14px 14px;
+    }
+
+    .forum-brand-title h1 {
+        font-size: 19px;
+    }
+
+    .forum-brand-title p {
+        font-size: 12px;
+    }
+
+    .forum-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .forum-control-bar {
+        padding: 12px 12px;
+    }
+
+    .forum-search-submit {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .post-card {
+        padding: 16px 15px;
+    }
+
+    .post-title {
+        font-size: 18px;
+    }
+
+    .comment-item.is-reply {
+        margin-left: 14px;
+    }
+
+    .reply-form-box {
+        margin-left: 14px;
+    }
+
+    .post-category-selector {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
