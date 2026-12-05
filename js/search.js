@@ -58,15 +58,20 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- 2. 醫療與飲食 (medical.html) ---
         { label: "醫療與飲食", keywords: "醫療 飲食 注意誤食 看醫生 動物醫院 獸醫", url: "medical.html" },
         // 導覽列大區塊
-        { label: "預防保健", keywords: "預防保健 疫苗 驅蟲 牙齒", url: "medical.html?focus=預防保健" },
+        { label: "預防保健", keywords: "預防保健 法定強制防疫 常規預防醫學 疫苗 驅蟲 牙齒", url: "medical.html?focus=預防保健" },
         { label: "健康檢查", keywords: "定期健康檢查 健檢 成年犬 老年犬 血檢 理學檢查", url: "medical.html?focus=定期健康檢查" },
+        { label: "臨床疾病處置", keywords: "臨床疾病處置 絕育手術 急重症 醫療處置 結紮 中暑 發燒", url: "medical.html?focus=臨床疾病處置" },
         { label: "醫療服務須知", keywords: "選擇醫療服務注意事項 醫療服務須知 看診 獸醫院", url: "medical.html?focus=選擇醫療服務注意事項" },
         { label: "飲食與禁忌", keywords: "飲食安全與禁忌 飲食與禁忌 不能吃的東西 誤食 中毒", url: "medical.html?focus=飲食安全與禁忌" },
         { label: "日常照護", keywords: "日常照護 社會化 晶片 保險", url: "medical.html?focus=日常照護" },
         // 中區塊與小區塊
-        { label: "疫苗接種", keywords: "疫苗接種 基礎疫苗 核心疫苗 打針 預防針 犬出血性腸炎 犬瘟熱 犬傳染性支氣管炎 狂犬病 年度補強", url: "medical.html?focus=疫苗接種" },
-        { label: "寄生蟲預防", keywords: "寄生蟲預防 體內外寄生蟲 驅蟲藥 心絲蟲 跳蚤 壁蝨", url: "medical.html?focus=寄生蟲預防" },
+        { label: "法定強制防疫 (狂犬病/寵物登記)", keywords: "法定強制防疫 身分識別 法定傳染病防範 寵物登記 晶片植入 狂犬病疫苗 滿3個月齡 每年1次補強 動物保護法 動物傳染病防治條例 罰鍰 3萬 15萬 罰款", url: "medical.html?focus=法定強制防疫" },
+        { label: "疫苗接種 (核心疫苗/五合一)", keywords: "疫苗接種 基礎疫苗 核心疫苗 核心傳染病免疫 五合一 6週 8週 16週 滿1歲 每3年補強 打針 預防針 犬出血性腸炎 犬瘟熱 犬小病毒 犬腺病毒 犬傳染性支氣管炎 WSAVA", url: "medical.html?focus=疫苗接種" },
+        { label: "非核心疫苗 (七合一/八合一/萊姆病)", keywords: "非核心疫苗 區域風險疾病免疫 七合一 八合一 萊姆病 鉤端螺旋體 環境傳染病 草地 山區 積水 保護期1年 每年補強", url: "medical.html?focus=非核心疫苗" },
+        { label: "寄生蟲預防 (心絲蟲/體內外驅蟲)", keywords: "寄生蟲預防 體內外寄生蟲驅除 體內外寄生蟲 驅蟲藥 心絲蟲預防藥 每30天 體外驅蟲藥 1至3個月 蚊蟲 跳蚤 壁蝨 腸道寄生蟲 蛔蟲 鉤蟲", url: "medical.html?focus=寄生蟲預防" },
         { label: "牙齒保健", keywords: "牙齒保健 每日刷牙 預防牙結石 牙周病 洗牙 麻醉評估", url: "medical.html?focus=牙齒保健" },
+        { label: "絕育手術評估", keywords: "絕育手術評估 絕育手術 絕育 結紮 6個月齡 生殖系統疾病 控制繁殖", url: "medical.html?focus=絕育手術評估" },
+        { label: "急重症就醫指標", keywords: "急重症就醫指標 急重症醫療 急診 體溫超過39.5 39.5度 發燒 熱中暑徵兆 中暑癱軟 急性腹瀉 拉肚子 持續咳嗽 臨床醫療處置", url: "medical.html?focus=急重症就醫指標" },
         { label: "基礎理學檢查", keywords: "基礎理學檢查 基礎檢查 理學檢查 體溫 體重 呼吸 心跳 黏膜 視診 聽診 觸診 淋巴結", url: "medical.html?focus=基礎檢查" },
         { label: "實驗室檢查 (血檢/尿檢)", keywords: "實驗室檢查 血液學檢查 尿檢與傳染病 全血球計數 貧血 血液生化 肝腎功能 糖尿病 傳染病篩檢 細小病毒", url: "medical.html?focus=血液學檢查" },
         { label: "影像學與專科檢查", keywords: "影像學與其他檢查 無需麻醉項目 需麻醉項目 其他專科檢查 X光 超音波 內視鏡 CT MRI 眼科 眼壓 細胞學", url: "medical.html?focus=無需麻醉項目" },
@@ -154,11 +159,22 @@ document.addEventListener('DOMContentLoaded', () => {
         { label: "狗碗、水碗", keywords: "狗碗、水碗 食碗 水碗 不鏽鋼 陶瓷 防滑 慢食碗", url: "supplies.html?focus=狗碗、水碗" },
         { label: "狗繩、胸背帶", keywords: "狗繩、胸背帶 牽繩 胸背帶 項圈 外出散步 分散拉力 減少窒息風險", url: "supplies.html?focus=狗繩、胸背帶" },
         { label: "狗床、睡窩", keywords: "狗床、睡窩 睡墊 記憶棉 保護關節 保暖支撐", url: "supplies.html?focus=狗床、睡窩" },
-        { label: "狗籠、圍欄与外出籠", keywords: "狗籠 圍欄 外出籠 運輸籠 安全感 獨立空間", url: "supplies.html?focus=籠" },
+        { label: "狗籠、圍欄與外出籠", keywords: "狗籠 圍欄 外出籠 運輸籠 安全感 獨立空間", url: "supplies.html?focus=籠" },
         { label: "尿布墊與拾便袋", keywords: "尿布墊 拾便袋 撿便袋 定點大小便 如廁訓練", url: "supplies.html?focus=尿布" },
 
         // --- 7. 照顧方法 (care.html) ---
-        { label: "照顧方法", keywords: "照顧 方法 日常照顧 居家護理 清潔 美容", url: "care.html" },
+        { label: "照顧方法", keywords: "照顧 方法 日常照顧 居家護理 清潔 美容 照護指南", url: "care.html" },
+        // 導覽列大區塊
+        { label: "飲食營養 (照顧)", keywords: "飲食營養 飲食與飲水管理 基礎營養 轉糧 餵食禁忌", url: "care.html?focus=飲食營養" },
+        { label: "清潔與美容", keywords: "清潔與美容 日常衛生維護 洗澡 梳毛 護理", url: "care.html?focus=清潔與美容" },
+        { label: "健康管理 (照顧)", keywords: "健康管理 預防醫學計畫 日常生理觀察", url: "care.html?focus=健康管理" },
+        { label: "行為訓練與安全", keywords: "行為訓練與安全 正向引導 居家防護 外出安全 牽繩", url: "care.html?focus=行為訓練與安全" },
+        { label: "居住環境管理", keywords: "居住環境管理 飼養環境 溫濕度 通風 空間 籠具 採光 遮蔽", url: "care.html?focus=居住環境管理" },
+        // 個別照護小區塊
+        { label: "每日餵食與飲水頻率", keywords: "每日餵食與飲水頻率 飲食與飲水管理 成犬1至2次 幼犬3至4個月 每日至少3次 24小時 喝水 全天候飲水 定時定量", url: "care.html?focus=每日餵食與飲水頻率" },
+        { label: "日常運動與清潔保養", keywords: "日常運動與清潔保養 生理與行為照護 戶外散步 20至30分鐘 外出牽繩 心肺健康 社會化 梳毛 刷牙 清耳道 剪指甲 皮膚病 牙結石", url: "care.html?focus=日常運動與清潔保養" },
+        { label: "溫濕度與通風控制", keywords: "溫濕度與通風控制 溫度 35度 10度 30度 降溫 保暖 短吻犬 寒帶犬 無汗腺 喘氣散熱 遮蔽 通風 採光 熱中暑", url: "care.html?focus=溫濕度與通風控制" },
+        { label: "活動空間與籠具安全", keywords: "活動空間與籠具安全 籠具空間 站立 轉身 伸展 底網縫隙 腳掌寬度 腳踏墊 鐵網 趾間炎 關節受傷", url: "care.html?focus=活動空間與籠具安全" },
         { label: "洗澡與吹毛", keywords: "洗澡 吹毛 洗毛精 水溫 洗澡頻率 吹乾 皮膚病", url: "care.html?focus=洗澡" },
         { label: "梳毛與毛髮整理", keywords: "梳毛 毛髮 梳理 換毛期 打結 廢毛", url: "care.html?focus=毛" },
         { label: "清耳朵與耳道護理", keywords: "清耳朵 耳道 潔耳液 棉花棒 甩頭 抓耳朵 耳垢 發炎", url: "care.html?focus=耳" },
@@ -393,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (match) {
                 navigateSafely(match.label, match.url);
             } else {
-                alert("找不到相關網頁，請嘗試其他關鍵字（例如：柯基、疫苗、巧克力）");
+                alert("找不到相關網頁，請嘗試其他關鍵字（例如：柯基、疫苗、巧克力、絕育、罰鍰...等等）");
             }
         });
     }
