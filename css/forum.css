@@ -877,6 +877,18 @@ main.forum-main-container {
     margin-left: 28px;
 }
 
+/* 接續回覆 @對象 標記樣式 */
+.reply-mention-tag {
+    display: inline-block;
+    color: #0284c7;
+    background: #e0f2fe;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-right: 2px;
+}
+
 /* 6. 個人足跡面板 */
 .my-activity-panel {
     background: #ffffff !important;
