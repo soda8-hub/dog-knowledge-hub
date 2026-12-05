@@ -167,23 +167,23 @@
         <!-- 個人足跡面板 (我的貼文 / 留言 / 按讚 / 珍藏) -->
         <section id="myActivityPanel" class="my-activity-panel" style="display: none;">
             <div class="activity-header">
-                <h3><i class="fas fa-paw"></i> 我的討論區足跡</h3>
+                <h3><i class="fas fa-paw ic-green"></i> 我的討論區足跡</h3>
                 <button id="closeActivityBtn" type="button" class="activity-close-btn">
                     <i class="fas fa-times"></i> 返回全部討論
                 </button>
             </div>
             <div class="activity-tabs" id="activityTabs">
                 <button class="act-tab active" data-tab="my-posts">
-                    <i class="fas fa-file-alt"></i> 我的貼文 <span class="tab-count" id="cntMyPosts">0</span>
+                    <i class="fas fa-file-alt ic-blue"></i> 我的貼文 <span class="tab-count" id="cntMyPosts">0</span>
                 </button>
                 <button class="act-tab" data-tab="my-comments">
-                    <i class="fas fa-comment-dots"></i> 我的留言 <span class="tab-count" id="cntMyComments">0</span>
+                    <i class="fas fa-comment-dots ic-green"></i> 我的留言 <span class="tab-count" id="cntMyComments">0</span>
                 </button>
                 <button class="act-tab" data-tab="my-likes">
-                    <i class="fas fa-heart"></i> 我的按讚 <span class="tab-count" id="cntMyLikes">0</span>
+                    <i class="fas fa-heart ic-red"></i> 我的按讚 <span class="tab-count" id="cntMyLikes">0</span>
                 </button>
                 <button class="act-tab" data-tab="my-bookmarks">
-                    <i class="fas fa-bookmark"></i> 我的珍藏 <span class="tab-count" id="cntMyBookmarks">0</span>
+                    <i class="fas fa-bookmark ic-amber"></i> 我的珍藏 <span class="tab-count" id="cntMyBookmarks">0</span>
                 </button>
             </div>
             <!-- 足跡專屬查詢、統一自訂排序與日期篩選工具列 -->
@@ -294,7 +294,7 @@
     <div id="newPostModal" class="modal-overlay" style="display: none;">
         <div class="modal-content forum-modal-content">
             <span class="close-modal" id="closeNewPostModal">×</span>
-            <h2 class="modal-title"><i class="fas fa-edit"></i> 發佈新討論</h2>
+            <h2 class="modal-title"><i class="fas fa-edit ic-green"></i> 發佈新討論</h2>
             <p class="modal-subtitle">請先選擇話題分類，與大家分享您的毛孩日常或問題</p>
 
             <form id="newPostForm">
@@ -331,7 +331,7 @@
                     <div class="webp-upload-box" id="postImageDropArea">
                         <input type="file" id="postImageInput" accept="image/*" hidden>
                         <button type="button" id="triggerPostImageBtn" class="modal-btn dashed-btn">
-                            <i class="fas fa-image"></i> 選擇圖片（自動轉 WebP）
+                            <i class="fas fa-image ic-green"></i> 選擇圖片（自動轉 WebP）
                         </button>
                         <div id="postImagePreviewWrap" class="image-preview-wrap" style="display: none;">
                             <img id="postImagePreview" src="" alt="圖片預覽">
@@ -347,7 +347,7 @@
                     <label for="postVideoInput">5. 影片共用連結（選填）</label>
                     <input type="url" id="postVideoInput" class="modal-input" placeholder="貼上 YouTube / Shorts / Google Drive 影片共用連結...">
                     <small class="form-hint">
-                        <i class="fas fa-info-circle"></i> 為節省伺服器空間，不開放直接上傳大型影片檔；請將影片上傳至 YouTube（可設為不公開）或 Google 雲端硬碟（設為知道連結者可檢視）後貼上連結即可自動嵌入播放。
+                        <i class="fas fa-info-circle ic-blue"></i> 為節省伺服器空間，不開放直接上傳大型影片檔；請將影片上傳至 YouTube（可設為不公開）或 Google 雲端硬碟（設為知道連結者可檢視）後貼上連結即可自動嵌入播放。
                     </small>
                 </div>
 
@@ -388,7 +388,7 @@
             <span class="close-modal" id="closeModal">×</span>
 
             <div id="step1-login">
-                <h2 class="modal-title"><i class="fas fa-paw"></i> 歡迎來到狗狗友善知識網</h2>
+                <h2 class="modal-title"><i class="fas fa-paw ic-green"></i> 歡迎來到狗狗友善知識網</h2>
                 <p class="modal-subtitle">請輸入 Email 與密碼進行登入或註冊</p>
                 <input type="email" id="authEmail" class="modal-input" placeholder="請輸入 Email (如: test@gmail.com)" autocomplete="off" data-lpignore="true" required>
                 <div style="position: relative; margin-bottom: 15px;">
@@ -402,7 +402,7 @@
             </div>
 
             <div id="step2-verify" style="display: none;">
-                <h2 class="modal-title"><i class="fas fa-shield-alt"></i> 安全驗證</h2>
+                <h2 class="modal-title"><i class="fas fa-shield-alt ic-green"></i> 安全驗證</h2>
                 <p class="modal-subtitle">請輸入剛才彈出的 6 位數展示驗證碼</p>
                 <div class="otp-container">
                     <input type="text" id="otpCode" class="modal-input otp-input" placeholder="輸入 6 碼驗證碼" maxlength="6" autocomplete="one-time-code">
@@ -418,28 +418,28 @@
             </div>
 
             <div id="step3-profile" style="display: none;">
-                <h2 class="modal-title" id="profileModalTitle"><i class="fas fa-id-card"></i> 登入成功！領取你的身分證</h2>
+                <h2 class="modal-title" id="profileModalTitle"><i class="fas fa-id-card ic-green"></i> 登入成功！領取你的身分證</h2>
                 <p class="modal-subtitle" id="profileModalSubtitle">在討論區，我們使用匿名保護您的隱私（支援隨時點擊右上角修改）</p>
                 <div style="background: #f0f7f3; border-left: 4px solid #387c59; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #2b4a3b; margin-bottom: 16px; text-align: left;">
-                    <i class="fas fa-lightbulb"></i> <strong>支援隨時編輯：</strong>設定完成後，您隨時可點擊網頁右上角的個人按鈕，重新修改暱稱與增減毛孩品種！
+                    <i class="fas fa-lightbulb ic-amber"></i> <strong>支援隨時編輯：</strong>設定完成後，您隨時可點擊網頁右上角的個人按鈕，重新修改暱稱與增減毛孩品種！
                 </div>
                 <div class="profile-group">
                     <label>你的專屬暱稱：</label>
                     <div class="nickname-box">
                         <input type="text" id="profileNickname" class="modal-input" value="毛孩好朋友">
-                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱"><i class="fas fa-dice"></i></button>
+                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱"><i class="fas fa-dice ic-green"></i></button>
                     </div>
                 </div>
                 <div class="profile-group">
                     <label>你的飼養狀態：</label>
                     <div class="status-cards">
-                        <div class="status-card" data-status="false" id="statusNoPet"><i class="fas fa-seedling"></i> 準備養狗/做功課</div>
-                        <div class="status-card active" data-status="true" id="statusHasPet"><i class="fas fa-paw"></i> 我是毛孩家長</div>
+                        <div class="status-card" data-status="false" id="statusNoPet"><i class="fas fa-seedling ic-green"></i> 準備養狗/做功課</div>
+                        <div class="status-card active" data-status="true" id="statusHasPet"><i class="fas fa-paw ic-amber"></i> 我是毛孩家長</div>
                     </div>
                 </div>
                 <div id="petSelectorArea" class="pet-selector-area">
                     <div id="petList"></div>
-                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button"><i class="fas fa-plus"></i> 新增其他品種</button>
+                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button"><i class="fas fa-plus ic-green"></i> 新增其他品種</button>
                 </div>
                 <button id="finishProfileBtn" class="modal-btn primary-btn" type="button" style="margin-top: 20px;">完成設定，開始探索！</button>
                 <button id="logoutBtn" class="modal-btn dashed-btn" type="button" style="border-color: #d9534f; color: #d9534f; margin-top: 10px;">登出帳號</button>
