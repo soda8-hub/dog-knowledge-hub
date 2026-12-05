@@ -1,7 +1,8 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
 // 涵蓋：WebP 自動轉檔、影片連結嵌入、樹狀留言、智慧刪除、
-//       個人足跡（獨立搜尋/排序/日期篩選）、日期/愛心/留言數雙向排序與定位動畫
+//       個人足跡（獨立搜尋/排序/日期篩選）、4 組統一自訂下拉選單、
+//       窄螢幕下滑自動精簡吸頂列與定位動畫
 // =========================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -47,6 +48,15 @@ document.addEventListener('DOMContentLoaded', () => {
         comments_asc: { icon: 'far fa-comments sort-ic-comment', label: '留言數量：最少優先' }
     };
 
+    // 日期設定表 (統一自訂下拉選單顯示)
+    const DATE_META = {
+        all: { icon: 'far fa-calendar sort-ic-date', label: '全部時間' },
+        today: { icon: 'fas fa-calendar-day sort-ic-date', label: '今天' },
+        '7d': { icon: 'fas fa-calendar-week sort-ic-date', label: '近 7 天' },
+        '30d': { icon: 'far fa-calendar-alt sort-ic-date', label: '近 30 天' },
+        custom: { icon: 'far fa-calendar-check sort-ic-comment', label: '指定日期' }
+    };
+
     // 分類對應的 Font Awesome 圖示
     const CATEGORY_ICON = {
         '分享': 'fas fa-star',
@@ -67,15 +77,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortMenu = document.getElementById('forumSortMenu');
     const sortOptions = document.querySelectorAll('#forumSortMenu .custom-sort-option');
 
-    // 討論區專屬搜尋欄 DOM
+    // 討論區專屬搜尋欄與吸頂控制列 DOM
     const searchInput = document.getElementById('forumSearchInput');
     const searchBtn = document.getElementById('forumSearchBtn');
     const searchClear = document.getElementById('forumSearchClear');
     const searchDropdown = document.getElementById('forumSearchDropdown');
+    const forumControlBar = document.querySelector('.forum-control-bar');
+    const forumSearchBox = document.querySelector('.forum-search-box');
     let searchKbIndex = -1;
 
-    // 主討論區日期篩選 DOM
-    const forumDatePreset = document.getElementById('forumDatePreset');
+    // 主討論區自訂日期下拉選單 DOM
+    const forumDateDropdown = document.getElementById('forumDateDropdown');
+    const forumDateTrigger = document.getElementById('forumDateTrigger');
+    const forumDateCurrentText = document.getElementById('forumDateCurrentText');
+    const forumDateMenu = document.getElementById('forumDateMenu');
+    const forumDateOptions = document.querySelectorAll('#forumDateMenu .custom-sort-option');
     const forumCustomDateRow = document.getElementById('forumCustomDateRow');
     const forumDateFrom = document.getElementById('forumDateFrom');
     const forumDateTo = document.getElementById('forumDateTo');
@@ -89,8 +105,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const activityContentList = document.getElementById('activityContentList');
     const activitySearchInput = document.getElementById('activitySearchInput');
     const activitySearchClear = document.getElementById('activitySearchClear');
-    const activitySortSelect = document.getElementById('activitySortSelect');
-    const activityDatePreset = document.getElementById('activityDatePreset');
+    const activitySortDropdown = document.getElementById('activitySortDropdown');
+    const activitySortTrigger = document.getElementById('activitySortTrigger');
+    const activitySortCurrentText = document.getElementById('activitySortCurrentText');
+    const activitySortMenu = document.getElementById('activitySortMenu');
+    const activitySortOptions = document.querySelectorAll('#activitySortMenu .custom-sort-option');
+    const activityDateDropdown = document.getElementById('activityDateDropdown');
+    const activityDateTrigger = document.getElementById('activityDateTrigger');
+    const activityDateCurrentText = document.getElementById('activityDateCurrentText');
+    const activityDateMenu = document.getElementById('activityDateMenu');
+    const activityDateOptions = document.querySelectorAll('#activityDateMenu .custom-sort-option');
     const activityCustomDateRow = document.getElementById('activityCustomDateRow');
     const activityDateFrom = document.getElementById('activityDateFrom');
     const activityDateTo = document.getElementById('activityDateTo');
@@ -334,6 +358,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     // 4. 篩選、6 種高低排序與貼文列表渲染
     // =========================================================
+    let filterToggleBtn = null;
+
+    function updateFilterToggleIndicator() {
+        if (!filterToggleBtn) return;
+        const hasActive = (state.category !== 'all') || (state.datePreset !== 'all') || (state.sortBy !== 'newest');
+        filterToggleBtn.classList.toggle('has-filter', hasActive);
+    }
+
     function setSortMode(mode) {
         if (!SORT_META[mode]) return;
         state.sortBy = mode;
@@ -344,7 +376,54 @@ document.addEventListener('DOMContentLoaded', () => {
         sortOptions.forEach(opt => {
             opt.classList.toggle('active', opt.dataset.sort === mode);
         });
+        updateFilterToggleIndicator();
         renderFeed();
+    }
+
+    function setForumDatePreset(preset, shouldRender = true) {
+        if (!DATE_META[preset]) return;
+        state.datePreset = preset;
+        const meta = DATE_META[preset];
+        if (forumDateCurrentText) {
+            forumDateCurrentText.innerHTML = `<i class="${meta.icon}"></i> ${meta.label}`;
+        }
+        forumDateOptions.forEach(opt => {
+            opt.classList.toggle('active', opt.dataset.date === preset);
+        });
+        if (forumCustomDateRow) {
+            forumCustomDateRow.style.display = preset === 'custom' ? 'flex' : 'none';
+        }
+        updateFilterToggleIndicator();
+        if (shouldRender) renderFeed();
+    }
+
+    function setActivitySortMode(mode, shouldRender = true) {
+        if (!SORT_META[mode]) return;
+        state.activitySort = mode;
+        const meta = SORT_META[mode];
+        if (activitySortCurrentText) {
+            activitySortCurrentText.innerHTML = `<i class="${meta.icon}"></i> ${meta.label}`;
+        }
+        activitySortOptions.forEach(opt => {
+            opt.classList.toggle('active', opt.dataset.sort === mode);
+        });
+        if (shouldRender) renderMyActivity();
+    }
+
+    function setActivityDatePreset(preset, shouldRender = true) {
+        if (!DATE_META[preset]) return;
+        state.activityDatePreset = preset;
+        const meta = DATE_META[preset];
+        if (activityDateCurrentText) {
+            activityDateCurrentText.innerHTML = `<i class="${meta.icon}"></i> ${meta.label}`;
+        }
+        activityDateOptions.forEach(opt => {
+            opt.classList.toggle('active', opt.dataset.date === preset);
+        });
+        if (activityCustomDateRow) {
+            activityCustomDateRow.style.display = preset === 'custom' ? 'flex' : 'none';
+        }
+        if (shouldRender) renderMyActivity();
     }
 
     function matchesDateFilter(isoStr, preset, fromStr, toStr) {
@@ -1246,14 +1325,13 @@ document.addEventListener('DOMContentLoaded', () => {
             categoryPills.forEach(p => p.classList.toggle('active', p.dataset.category === 'all'));
         }
         if (state.datePreset !== 'all') {
-            state.datePreset = 'all';
             state.dateFrom = '';
             state.dateTo = '';
-            if (forumDatePreset) forumDatePreset.value = 'all';
-            if (forumCustomDateRow) forumCustomDateRow.style.display = 'none';
             if (forumDateFrom) forumDateFrom.value = '';
             if (forumDateTo) forumDateTo.value = '';
+            setForumDatePreset('all', false);
         }
+        updateFilterToggleIndicator();
 
         if (type === 'comment' && postId) {
             state.expandedPosts.add(postId);
@@ -1321,57 +1399,119 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    // 9. 分類切換、自訂排序選單開合、日期篩選、足跡篩選與初始化
+    // 9. 分類切換、窄螢幕下滑自動精簡吸頂列、4 組統一自訂下拉選單與初始化
     // =========================================================
     categoryPills.forEach(pill => {
         pill.addEventListener('click', () => {
             categoryPills.forEach(p => p.classList.remove('active'));
             pill.classList.add('active');
             state.category = pill.dataset.category;
+            updateFilterToggleIndicator();
             renderFeed();
         });
     });
 
-    function closeSortMenu() {
-        if (!sortDropdown || !sortMenu || !sortTrigger) return;
-        sortDropdown.classList.remove('open');
-        sortMenu.style.display = 'none';
-        sortTrigger.setAttribute('aria-expanded', 'false');
+    // 窄螢幕 / 手機下滑精簡吸頂列：動態建立「篩選」收合鈕（免修改 forum.html）
+    if (forumControlBar && forumSearchBox) {
+        filterToggleBtn = document.createElement('button');
+        filterToggleBtn.type = 'button';
+        filterToggleBtn.id = 'forumFilterToggleBtn';
+        filterToggleBtn.className = 'forum-filter-toggle-btn';
+        filterToggleBtn.title = '展開或收合分類、日期與排序篩選';
+        filterToggleBtn.setAttribute('aria-expanded', 'false');
+        filterToggleBtn.innerHTML = '<i class="fas fa-sliders-h"></i><span class="toggle-btn-text"> 篩選</span><span class="filter-active-dot"></span>';
+        forumSearchBox.appendChild(filterToggleBtn);
+
+        filterToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isExpanded = forumControlBar.classList.toggle('is-filter-expanded');
+            filterToggleBtn.classList.toggle('active', isExpanded);
+            filterToggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        });
+
+        let isCompactSticky = false;
+        function syncCompactStickyState() {
+            const isNarrow = window.innerWidth <= 960;
+            const y = window.scrollY || window.pageYOffset || 0;
+
+            if (!isNarrow) {
+                if (isCompactSticky) {
+                    isCompactSticky = false;
+                    forumControlBar.classList.remove('is-compact-sticky', 'is-filter-expanded');
+                    filterToggleBtn.classList.remove('active');
+                    filterToggleBtn.setAttribute('aria-expanded', 'false');
+                }
+                return;
+            }
+
+            // 具遲滯區間 (y > 115 收合、y < 35 展開)，避免捲動邊界反覆閃動
+            if (!isCompactSticky && y > 115) {
+                isCompactSticky = true;
+                forumControlBar.classList.add('is-compact-sticky');
+            } else if (isCompactSticky && y < 35) {
+                isCompactSticky = false;
+                forumControlBar.classList.remove('is-compact-sticky', 'is-filter-expanded');
+                filterToggleBtn.classList.remove('active');
+                filterToggleBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        window.addEventListener('scroll', syncCompactStickyState, { passive: true });
+        window.addEventListener('resize', syncCompactStickyState, { passive: true });
+        syncCompactStickyState();
     }
 
-    if (sortTrigger && sortMenu) {
-        sortTrigger.addEventListener('click', (e) => {
+    // 統一管理全頁面 4 組自訂下拉選單（開啟其一時自動關閉其餘選單）
+    const customDropdownConfigs = [
+        { dropdown: sortDropdown, trigger: sortTrigger, menu: sortMenu, options: sortOptions, dataKey: 'sort', onSelect: (v) => setSortMode(v) },
+        { dropdown: forumDateDropdown, trigger: forumDateTrigger, menu: forumDateMenu, options: forumDateOptions, dataKey: 'date', onSelect: (v) => setForumDatePreset(v, true) },
+        { dropdown: activitySortDropdown, trigger: activitySortTrigger, menu: activitySortMenu, options: activitySortOptions, dataKey: 'sort', onSelect: (v) => setActivitySortMode(v, true) },
+        { dropdown: activityDateDropdown, trigger: activityDateTrigger, menu: activityDateMenu, options: activityDateOptions, dataKey: 'date', onSelect: (v) => setActivityDatePreset(v, true) }
+    ];
+
+    function closeAllCustomDropdowns(exceptDropdown = null) {
+        customDropdownConfigs.forEach(cfg => {
+            if (!cfg.dropdown || !cfg.menu || !cfg.trigger) return;
+            if (exceptDropdown && cfg.dropdown === exceptDropdown) return;
+            cfg.dropdown.classList.remove('open');
+            cfg.menu.style.display = 'none';
+            cfg.trigger.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    customDropdownConfigs.forEach(cfg => {
+        if (!cfg.dropdown || !cfg.trigger || !cfg.menu) return;
+        cfg.trigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            const willOpen = sortMenu.style.display === 'none';
+            const willOpen = cfg.menu.style.display === 'none';
+            closeAllCustomDropdowns(willOpen ? cfg.dropdown : null);
             if (willOpen) {
-                sortDropdown.classList.add('open');
-                sortMenu.style.display = 'block';
-                sortTrigger.setAttribute('aria-expanded', 'true');
-            } else {
-                closeSortMenu();
+                cfg.dropdown.classList.add('open');
+                cfg.menu.style.display = 'block';
+                cfg.trigger.setAttribute('aria-expanded', 'true');
             }
         });
 
-        sortOptions.forEach(opt => {
+        cfg.options.forEach(opt => {
             opt.addEventListener('click', (e) => {
                 e.stopPropagation();
-                setSortMode(opt.dataset.sort);
-                closeSortMenu();
+                cfg.onSelect(opt.dataset[cfg.dataKey]);
+                closeAllCustomDropdowns();
             });
         });
-    }
+    });
 
     document.addEventListener('click', (e) => {
         if (!e.target.closest('#forumSearchWrapper')) {
             searchDropdown.style.display = 'none';
         }
-        if (!e.target.closest('#forumSortDropdown')) {
-            closeSortMenu();
+        if (!e.target.closest('.custom-sort-dropdown')) {
+            closeAllCustomDropdowns();
         }
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeSortMenu();
+        if (e.key === 'Escape') closeAllCustomDropdowns();
     });
 
     lightboxClose.addEventListener('click', () => { imageLightbox.style.display = 'none'; });
@@ -1379,16 +1519,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === imageLightbox) imageLightbox.style.display = 'none';
     });
 
-    // 主討論區日期篩選事件
-    if (forumDatePreset) {
-        forumDatePreset.addEventListener('change', () => {
-            state.datePreset = forumDatePreset.value;
-            if (forumCustomDateRow) {
-                forumCustomDateRow.style.display = state.datePreset === 'custom' ? 'flex' : 'none';
-            }
-            renderFeed();
-        });
-    }
+    // 主討論區自訂日期起訖事件
     if (forumDateFrom) {
         forumDateFrom.addEventListener('change', () => {
             state.dateFrom = forumDateFrom.value;
@@ -1403,18 +1534,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (forumDateClearBtn) {
         forumDateClearBtn.addEventListener('click', () => {
-            state.datePreset = 'all';
             state.dateFrom = '';
             state.dateTo = '';
-            if (forumDatePreset) forumDatePreset.value = 'all';
             if (forumDateFrom) forumDateFrom.value = '';
             if (forumDateTo) forumDateTo.value = '';
-            if (forumCustomDateRow) forumCustomDateRow.style.display = 'none';
-            renderFeed();
+            setForumDatePreset('all', true);
         });
     }
 
-    // 個人足跡專屬搜尋、排序與日期篩選事件
+    // 個人足跡專屬搜尋與自訂日期起訖事件
     if (activitySearchInput) {
         activitySearchInput.addEventListener('input', () => {
             state.activityQuery = activitySearchInput.value;
@@ -1435,21 +1563,6 @@ document.addEventListener('DOMContentLoaded', () => {
             renderMyActivity();
         });
     }
-    if (activitySortSelect) {
-        activitySortSelect.addEventListener('change', () => {
-            state.activitySort = activitySortSelect.value;
-            renderMyActivity();
-        });
-    }
-    if (activityDatePreset) {
-        activityDatePreset.addEventListener('change', () => {
-            state.activityDatePreset = activityDatePreset.value;
-            if (activityCustomDateRow) {
-                activityCustomDateRow.style.display = state.activityDatePreset === 'custom' ? 'flex' : 'none';
-            }
-            renderMyActivity();
-        });
-    }
     if (activityDateFrom) {
         activityDateFrom.addEventListener('change', () => {
             state.activityDateFrom = activityDateFrom.value;
@@ -1465,17 +1578,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activityResetFilterBtn) {
         activityResetFilterBtn.addEventListener('click', () => {
             state.activityQuery = '';
-            state.activitySort = 'newest';
-            state.activityDatePreset = 'all';
             state.activityDateFrom = '';
             state.activityDateTo = '';
             if (activitySearchInput) activitySearchInput.value = '';
             if (activitySearchClear) activitySearchClear.style.display = 'none';
-            if (activitySortSelect) activitySortSelect.value = 'newest';
-            if (activityDatePreset) activityDatePreset.value = 'all';
             if (activityDateFrom) activityDateFrom.value = '';
             if (activityDateTo) activityDateTo.value = '';
-            if (activityCustomDateRow) activityCustomDateRow.style.display = 'none';
+            setActivitySortMode('newest', false);
+            setActivityDatePreset('all', false);
             renderMyActivity();
         });
     }
