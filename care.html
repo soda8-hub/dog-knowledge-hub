@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>狗狗照顧方法指南</title>
+    <link rel="icon" href="images/site-logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="images/site-logo.png">
     <link rel="stylesheet" href="css/common.css">
 </head>
 <body>
@@ -13,12 +15,12 @@
     <p>給新手主人的全方位毛孩護理指南</p>
 </header>
 
-<!-- ✅ 新增的導覽列 -->
 <nav>
     <a href="#nutrition">飲食營養</a>
     <a href="#cleaning">清潔與美容</a>
     <a href="#health">健康管理</a>
     <a href="#training">行為訓練與安全</a>
+    <a href="#environment">居住環境管理</a>
 </nav>
 
 <div class="container">
@@ -32,6 +34,12 @@
                 <div class="item-name">階段餵食需求</div>
                 <p><span class="info-label">餵食頻率：</span> 幼犬一天餵 3-4 次；成犬減至 2 次。</p>
                 <p><span class="info-label">營養重點：</span> 幼犬強調高品質蛋白質與發育配方。</p>
+            </div>
+
+            <div class="item-card">
+                <div class="item-name">每日餵食與飲水頻率</div>
+                <p><span class="info-label">餵食規格：</span> 成犬每日固定 1～2 次；3～4 個月大幼犬每日至少 3 次。</p>
+                <p><span class="info-label">飲水供給：</span> 24 小時全天候提供充足且乾淨之飲水，依犬隻生長階段之消化代謝需求定時定量餵食。</p>
             </div>
         </div>
 
@@ -62,6 +70,12 @@
                 <div class="item-name">細部局部護理</div>
                 <p><span class="info-label">清潔重點：</span> 耳朵內側、腳趾縫、淚腺處。</p>
                 <p><span class="info-label">居家維護：</span> 定期修剪指甲與每日刷牙，防牙周病。</p>
+            </div>
+
+            <div class="item-card">
+                <div class="item-name">日常運動與清潔保養</div>
+                <p><span class="info-label">戶外散步：</span> 每日至少 20～30 分鐘（外出須繫牽繩），維持心肺健康、消耗精力並促進社會化。</p>
+                <p><span class="info-label">基礎清潔：</span> 定期梳毛、刷牙、清耳道與剪指甲，搭配清潔保養預防皮膚病與牙結石。</p>
             </div>
         </div>
     </section>
@@ -111,10 +125,36 @@
         </div>
     </section>
 
+    <section id="environment" class="category-section">
+        <h2>🏠 五、居住環境管理</h2>
+
+        <h4 style="color: var(--green-dark); border-color: var(--green-main); margin-top: 10px; margin-bottom: 15px; font-size: 22px;">🟢 空間與溫濕度規範</h4>
+        <div class="item-grid">
+            <div class="item-card">
+                <div class="item-name">溫濕度與通風控制</div>
+                <p><span class="info-label">溫度規格：</span> 一般犬隻環境溫度高於 35°C 須加強降溫、低於 10°C 須保暖；短吻／寒帶犬環境溫度建議不超過 30°C。</p>
+                <p><span class="info-label">環境要求：</span> 犬隻無汗腺（靠喘氣散熱），飼養空間須具備遮蔽處、良好通風與採光。</p>
+                <div class="warning-box">
+                    <strong>注意：</strong> 務必維持涼爽通風與遮蔭，避免高溫引發熱中暑。
+                </div>
+            </div>
+
+            <div class="item-card">
+                <div class="item-name">活動空間與籠具安全</div>
+                <p><span class="info-label">籠具空間：</span> 須容許犬隻完全站立、轉身與伸展，確保基本活動空間與休息舒適度。</p>
+                <p><span class="info-label">底網規範：</span> 底網縫隙須小於犬隻腳掌寬度並加設腳踏墊。</p>
+                <div class="warning-box">
+                    <strong>防護重點：</strong> 加設腳踏墊可防止腳掌陷入鐵網縫隙，避免造成趾間炎或關節受傷。
+                </div>
+            </div>
+        </div>
+    </section>
+
 </div>
 
 <footer>
     <p>© 2026 寵物照顧專題 - 用心照護，讓愛延續</p>
+    <p style="font-size: 12.5px; margin-top: 6px; opacity: 0.85;">資料參考：農業部（2023）《犬隻飼養與照顧指南》、中華民國保護動物協會（2022）《犬貓正確飼養與照顧手冊》、《動物保護法》</p>
 </footer>
 
 <!-- 🌟 八大分頁共用：導覽列返回防呆 ＋ 滑動特效 ＋ 搜尋精準定位 -->
@@ -127,14 +167,12 @@
             const navLinks = document.querySelectorAll('nav a[href^="#"]');
             navLinks.forEach(link => {
                 link.addEventListener("click", function(e) {
-                    // 阻擋預設的錨點跳轉行為 (防止將 #hash 寫入瀏覽器歷史紀錄)
                     e.preventDefault(); 
                     
                     const targetId = this.getAttribute("href");
                     const targetElement = document.querySelector(targetId);
                     
                     if (targetElement) {
-                        // 僅執行平滑滾動，網址列不變，按「上一頁」就會直接離開此分頁
                         targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
                     }
                 });
@@ -152,7 +190,6 @@
                             entry.target.classList.add('revealed');
                             observer.unobserve(entry.target); 
                             
-                            // 動畫結束後移除初始化 class，把控制權還給 hover 特效，解決 CSS 衝突
                             setTimeout(() => {
                                 entry.target.classList.remove('scroll-reveal-init', 'revealed');
                             }, 700);
@@ -162,7 +199,6 @@
 
                 cards.forEach((card, idx) => {
                     card.classList.add('scroll-reveal-init');
-                    // 製造波浪般的錯開浮現感
                     card.style.transitionDelay = `${(idx % 3) * 0.05}s`;
                     observer.observe(card);
                 });
@@ -179,28 +215,29 @@
             if (focusKw) {
                 let targetCard = null;
 
-                // 🌟 擴充目標清單，確保包含各種排版 (包含小知識區塊)
+                // 第一優先：比對小卡片標題
                 const smallCards = document.querySelectorAll('.dog-card, .item-card, .sub-card, .danger-card, .age-card, .item-group, .tips-box, .tips, .highlight-box, .item');
                 for (const card of smallCards) {
                     const titleEl = card.querySelector('.dog-name, .item-name, .item-title, h3, strong, b');
-                    // 擴大比對範圍，如果標題沒有，比對整個卡片內容
-                    if ((titleEl && titleEl.textContent.includes(focusKw)) || card.textContent.includes(focusKw)) {
+                    if (titleEl && titleEl.textContent.includes(focusKw)) {
                         targetCard = card;
                         break;
                     }
                 }
 
+                // 第二優先：比對中群組標題
                 if (!targetCard) {
                     const mediumBlocks = document.querySelectorAll('.food-danger, .food-warning');
                     for (const block of mediumBlocks) {
                         const titleEl = block.querySelector('h3, h4, strong');
-                        if ((titleEl && titleEl.textContent.includes(focusKw)) || block.textContent.includes(focusKw)) {
+                        if (titleEl && titleEl.textContent.includes(focusKw)) {
                             targetCard = block;
                             break;
                         }
                     }
                 }
 
+                // 第三優先：比對大區塊標題
                 if (!targetCard) {
                     const largeSections = document.querySelectorAll('section, .category-section, .category-block, .care-section, .sport-card, .section-block');
                     for (const sec of largeSections) {
@@ -212,6 +249,7 @@
                     }
                 }
 
+                // 第四優先（保底）：比對卡片與區塊內文
                 if (!targetCard) {
                     const allCandidates = document.querySelectorAll('.dog-card, .item-card, .sub-card, .danger-card, .age-card, .item-group, .tips-box, .tips, .highlight-box, .food-danger, .food-warning, .care-section, .sport-card, .category-block, .category-section, section');
                     for (const el of allCandidates) {
@@ -233,7 +271,7 @@
                         
                         setTimeout(() => {
                             targetCard.classList.remove('spotlight-focus-card');
-                            void targetCard.offsetWidth; // 強制重繪
+                            void targetCard.offsetWidth;
                             targetCard.classList.add('spotlight-focus-card');
                         }, 600);
                     }, 400); 
