@@ -159,6 +159,7 @@
             <div class="quick-jump-bar">
                 <span class="jump-label"><i class="fas fa-thumbtack ic-amber"></i> 快速導覽：</span>
                 <a href="#news-section" class="jump-pill smooth-scroll"><i class="fas fa-bullhorn ic-green"></i> 相關新聞</a>
+                <a href="#aiBreedCard" class="jump-pill smooth-scroll"><i class="fas fa-camera ic-green"></i> AI 品種辨識</a>
                 <a href="#dailyFactCard" class="jump-pill smooth-scroll"><i class="fas fa-lightbulb ic-amber"></i> 每日小知識</a>
                 <a href="#discussion-section" class="jump-pill smooth-scroll"><i class="fas fa-comments ic-blue"></i> 熱門討論區</a>
             </div>
@@ -224,6 +225,7 @@
                 <h3><i class="fas fa-thumbtack ic-amber"></i> 站內快訊</h3>
                 <p><a href="#news-section" class="sidebar-link smooth-scroll"><i class="fas fa-newspaper ic-green"></i> 前往最新相關新聞</a></p>
                 <p style="margin-top: 8px;"><a href="#discussion-section" class="sidebar-link smooth-scroll"><i class="fas fa-comments ic-blue"></i> 前往毛孩討論區</a></p>
+                <p style="margin-top: 8px;"><a href="#aiBreedCard" class="sidebar-link smooth-scroll"><i class="fas fa-camera ic-green"></i> AI 狗狗品種辨識</a></p>
             </div>
 
             <!-- 每日汪星人小知識：每次載入皆隨機抽取 -->
@@ -240,6 +242,67 @@
                     <button id="nextFactBtn" class="fact-btn" type="button">
                         <i class="fas fa-random"></i> 換一個冷知識
                     </button>
+                </div>
+            </div>
+
+            <!-- AI 機器學習狗狗品種辨識卡片 (Teachable Machine 16 種犬種模型) -->
+            <div class="ai-breed-card" id="aiBreedCard">
+                <div class="ai-card-header">
+                    <h3><i class="fas fa-camera-retro ic-green"></i> AI 狗狗品種辨識</h3>
+                    <span class="ai-model-tag">16 種犬種</span>
+                </div>
+                <p class="ai-card-desc">上傳狗狗照片或開啟鏡頭，由機器學習模型即時辨識品種並串聯品種百科！</p>
+
+                <!-- 雙模式切換：上傳照片 / 即時鏡頭 -->
+                <div class="ai-mode-tabs" role="tablist">
+                    <button type="button" class="ai-mode-btn active" id="aiModeUploadBtn" data-mode="upload">
+                        <i class="fas fa-image"></i> 上傳照片
+                    </button>
+                    <button type="button" class="ai-mode-btn" id="aiModeWebcamBtn" data-mode="webcam">
+                        <i class="fas fa-video"></i> 即時鏡頭
+                    </button>
+                </div>
+
+                <!-- 模式一：上傳照片辨識 -->
+                <div id="aiUploadPane" class="ai-pane">
+                    <input type="file" id="aiFileInput" accept="image/*" hidden>
+                    <div id="aiDropZone" class="ai-drop-zone" tabindex="0" role="button" aria-label="點擊或拖曳上傳狗狗照片">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>點擊選擇或拖曳狗狗照片</span>
+                        <small>支援 JPG / PNG / WebP（於本機瀏覽器運算，不外傳）</small>
+                    </div>
+                    <div id="aiImagePreviewBox" class="ai-preview-box" style="display: none;">
+                        <img id="aiPreviewImg" src="" alt="待辨識狗狗照片">
+                        <button type="button" id="aiChangePhotoBtn" class="ai-secondary-btn">
+                            <i class="fas fa-sync-alt"></i> 更換其他照片
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式二：即時鏡頭辨識 -->
+                <div id="aiWebcamPane" class="ai-pane" style="display: none;">
+                    <div id="aiWebcamContainer" class="ai-webcam-box">
+                        <div class="ai-webcam-placeholder" id="aiWebcamPlaceholder">
+                            <i class="fas fa-video"></i>
+                            <span>點擊下方按鈕開啟鏡頭辨識</span>
+                        </div>
+                    </div>
+                    <div class="ai-webcam-actions">
+                        <button type="button" id="aiStartWebcamBtn" class="ai-primary-btn">
+                            <i class="fas fa-play"></i> 開啟鏡頭辨識
+                        </button>
+                        <button type="button" id="aiStopWebcamBtn" class="ai-danger-btn" style="display: none;">
+                            <i class="fas fa-stop"></i> 停止鏡頭
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模型狀態與辨識結果 -->
+                <div id="aiStatusMsg" class="ai-status-msg" style="display: none;"></div>
+                <div id="aiResultsBox" class="ai-results-box" style="display: none;">
+                    <div class="ai-results-title"><i class="fas fa-poll-h ic-green"></i> 辨識結果（前 3 名）</div>
+                    <div id="aiPredictionsList" class="ai-predictions-list"></div>
+                    <div id="aiBreedLinkWrap" class="ai-breed-link-wrap"></div>
                 </div>
             </div>
         </section>
@@ -372,6 +435,7 @@
     <script src="js/carousel.js"></script>
     <script src="js/filter.js"></script>
     <script src="js/news-pagination.js"></script>
+    <script src="js/dog-ai-classifier.js"></script>
 
     <!-- 網站生動化、固定縮小 Header、手機選單與隨機小知識腳本 -->
     <script>
@@ -525,7 +589,7 @@
 
             // 6. 點擊畫面冒出「可愛狗腳印 🐾」互動彩蛋（保留 Emoji 增加親切感）
             document.addEventListener('click', (e) => {
-                if (e.target.closest('.modal-content') || e.target.closest('.searchBar') || e.target.closest('.carousel-container') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+                if (e.target.closest('.modal-content') || e.target.closest('.searchBar') || e.target.closest('.carousel-container') || e.target.closest('.ai-breed-card') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
                 const paw = document.createElement('span');
                 paw.className = 'click-paw';
                 paw.textContent = '🐾';
