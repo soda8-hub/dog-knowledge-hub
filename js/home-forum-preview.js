@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let query = db
             .from('forum_posts')
-            .select('id, category, title, content, author_nickname, author_has_pet, image_url, video_url, likes_count, comments_count, created_at')
+            .select('id, category, title, content, author_nickname, author_has_pet, is_anonymous, image_url, video_url, likes_count, comments_count, created_at')
             .eq('is_deleted', false);
 
         if (currentSort === 'likes') {
@@ -79,9 +79,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         grid.innerHTML = data.map(post => {
-            const badgeIcon = post.author_has_pet
-                ? '<i class="fas fa-paw" style="color:#2d7a4f;"></i>'
-                : '<i class="fas fa-seedling" style="color:#10b981;"></i>';
+            const isAnonymous = Boolean(post.is_anonymous);
+            const displayAuthor = isAnonymous ? '匿名毛孩家長' : post.author_nickname;
+            const badgeIcon = isAnonymous
+                ? '<i class="fas fa-user-secret" style="color:#64748b;"></i>'
+                : (post.author_has_pet
+                    ? '<i class="fas fa-paw" style="color:#2d7a4f;"></i>'
+                    : '<i class="fas fa-seedling" style="color:#10b981;"></i>');
             const catIconClass = CATEGORY_ICON[post.category] || 'fas fa-tag';
             const mediaTags = [
                 post.image_url ? '<span class="preview-media-tag"><i class="fas fa-image"></i> 圖片</span>' : '',
@@ -97,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h4 class="preview-card-title">${escapeHtml(post.title)}</h4>
                     <p class="preview-card-excerpt">${escapeHtml(post.content)}</p>
                     <div class="preview-card-bottom">
-                        <span class="preview-author">${badgeIcon} ${escapeHtml(post.author_nickname)} ${mediaTags}</span>
+                        <span class="preview-author">${badgeIcon} ${escapeHtml(displayAuthor)} ${mediaTags}</span>
                         <span class="preview-stats">
                             <span><i class="fas fa-heart" style="color:#e11d48;"></i> ${post.likes_count}</span>
                             <span><i class="fas fa-comment-dots" style="color:#0284c7;"></i> ${post.comments_count}</span>
