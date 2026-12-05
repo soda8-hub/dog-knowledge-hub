@@ -1,0 +1,1125 @@
+// =========================================================
+// 毛孩交流討論區核心引擎 (js/forum.js)
+// 涵蓋：WebP 自動轉檔、影片連結嵌入、樹狀留言、智慧刪除、
+//       個人足跡、日期/愛心/留言數排序、獨立討論區搜尋與專屬定位動畫
+// =========================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    // 直接沿用 js/auth.js 已建立的 supabaseClient，避免重複建立實例
+    const db = (typeof supabaseClient !== 'undefined')
+        ? supabaseClient
+        : window.supabase.createClient(
+            'https://lgmldvqahmldeiqnghxx.supabase.co',
+            'sb_publishable_mOxugRr-BiPlt2zujAvqeA_W3x7IwN1'
+        );
+
+    // 狀態集中管理
+    const state = {
+        user: null,
+        profile: { nickname: '毛孩好朋友', has_pet: true },
+        posts: [],
+        commentsByPost: new Map(), // postId -> Array<comment>
+        allComments: [],
+        userLikes: new Set(),      // "post:<id>" | "comment:<id>"
+        userBookmarks: new Set(),  // "post:<id>" | "comment:<id>"
+        category: 'all',
+        sortBy: 'newest',
+        searchQuery: '',
+        activeActivityTab: 'my-posts',
+        expandedPosts: new Set(),  // 紀錄已展開留言區的貼文 ID
+        selectedPostCategory: '分享',
+        pendingPostWebpBlob: null
+    };
+
+    // DOM 參考
+    const postsContainer = document.getElementById('forumPostsContainer');
+    const forumResultInfo = document.getElementById('forumResultInfo');
+    const categoryPills = document.querySelectorAll('#forumCategoryPills .cat-pill');
+    const sortSelect = document.getElementById('forumSortSelect');
+
+    // 討論區專屬搜尋欄 DOM
+    const searchInput = document.getElementById('forumSearchInput');
+    const searchBtn = document.getElementById('forumSearchBtn');
+    const searchClear = document.getElementById('forumSearchClear');
+    const searchDropdown = document.getElementById('forumSearchDropdown');
+    let searchKbIndex = -1;
+
+    // 個人足跡 DOM
+    const myActivityBtn = document.getElementById('myActivityBtn');
+    const myActivityPanel = document.getElementById('myActivityPanel');
+    const closeActivityBtn = document.getElementById('closeActivityBtn');
+    const activityTabs = document.querySelectorAll('#activityTabs .act-tab');
+    const activityContentList = document.getElementById('activityContentList');
+    const forumFeedSection = document.getElementById('forumFeedSection');
+
+    // 發文彈窗 DOM
+    const openNewPostBtn = document.getElementById('openNewPostBtn');
+    const newPostModal = document.getElementById('newPostModal');
+    const closeNewPostModal = document.getElementById('closeNewPostModal');
+    const newPostForm = document.getElementById('newPostForm');
+    const postCatBtns = document.querySelectorAll('#postCategorySelector .select-cat-btn');
+    const postTitleInput = document.getElementById('postTitleInput');
+    const postContentInput = document.getElementById('postContentInput');
+    const postVideoInput = document.getElementById('postVideoInput');
+    const postImageInput = document.getElementById('postImageInput');
+    const triggerPostImageBtn = document.getElementById('triggerPostImageBtn');
+    const postImagePreviewWrap = document.getElementById('postImagePreviewWrap');
+    const postImagePreview = document.getElementById('postImagePreview');
+    const postImageMetaText = document.getElementById('postImageMetaText');
+    const removePostImageBtn = document.getElementById('removePostImageBtn');
+    const submitNewPostBtn = document.getElementById('submitNewPostBtn');
+
+    // 圖片燈箱 DOM
+    const imageLightbox = document.getElementById('imageLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    // =========================================================
+    // 1. 資安工具：XSS 防護、時間格式化、影片連結安全解析
+    // =========================================================
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&')
+            .replace(/</g, '<')
+            .replace(/>/g, '>')
+            .replace(/"/g, '"')
+            .replace(/'/g, ''');
+    }
+
+    function formatDateTime(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${y}/${m}/${day} ${hh}:${mm}`;
+    }
+
+    function isSafeHttpUrl(url) {
+        try {
+            const parsed = new URL(url);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch {
+            return false;
+        }
+    }
+
+    // 解析 YouTube / Shorts / Google Drive / Vimeo 共用連結為安全嵌入式播放器
+    function renderVideoBlock(rawUrl) {
+        if (!rawUrl || !isSafeHttpUrl(rawUrl)) return '';
+        const url = rawUrl.trim();
+
+        // 1. YouTube & YouTube Shorts
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) {
+            return `
+                <div class="video-embed-container">
+                    <iframe src="https://www.youtube.com/embed/${ytMatch[1]}" title="YouTube 影片"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                </div>`;
+        }
+
+        // 2. Google Drive 共用影片
+        const gdMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (gdMatch && gdMatch[1]) {
+            return `
+                <div class="video-embed-container">
+                    <iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" title="Google Drive 影片" allow="autoplay" allowfullscreen loading="lazy"></iframe>
+                </div>`;
+        }
+
+        // 3. Vimeo
+        const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+        if (vimeoMatch && vimeoMatch[1]) {
+            return `
+                <div class="video-embed-container">
+                    <iframe src="https://player.vimeo.com/video/${vimeoMatch[1]}" title="Vimeo 影片" allowfullscreen loading="lazy"></iframe>
+                </div>`;
+        }
+
+        // 4. 其他平台連結 (IG / TikTok / FB 等) -> 安全外連預覽卡片
+        return `
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="video-external-card">
+                <i class="fas fa-play-circle" style="font-size: 22px;"></i>
+                <span>點此開啟分享的外部影片連結 ↗ (${escapeHtml(url.slice(0, 60))}${url.length > 60 ? '...' : ''})</span>
+            </a>`;
+    }
+
+    // =========================================================
+    // 2. 前端圖片轉 WebP 壓縮引擎 (節省 Supabase 儲存空間)
+    // =========================================================
+    async function convertImageToWebP(file, maxDimension = 1280, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+            if (!file.type.startsWith('image/')) {
+                return reject(new Error('請選擇有效的圖片檔案'));
+            }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('讀取圖片失敗'));
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('解析圖片失敗'));
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > maxDimension || height > maxDimension) {
+                        if (width >= height) {
+                            height = Math.round((height * maxDimension) / width);
+                            width = maxDimension;
+                        } else {
+                            width = Math.round((width * maxDimension) / height);
+                            height = maxDimension;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    canvas.toBlob((blob) => {
+                        if (!blob) return reject(new Error('WebP 轉換失敗'));
+                        resolve({
+                            blob,
+                            originalKB: Math.round(file.size / 1024),
+                            webpKB: Math.round(blob.size / 1024)
+                        });
+                    }, 'image/webp', quality);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function uploadWebPToSupabase(webpBlob) {
+        if (!state.user) throw new Error('請先登入');
+        const fileName = `${state.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+        const { error } = await db.storage
+            .from('forum-images')
+            .upload(fileName, webpBlob, {
+                contentType: 'image/webp',
+                cacheControl: '31536000',
+                upsert: false
+            });
+        if (error) throw error;
+
+        const { data } = db.storage.from('forum-images').getPublicUrl(fileName);
+        return data.publicUrl;
+    }
+
+    async function removeImageFromStorage(publicUrl) {
+        if (!publicUrl) return;
+        const marker = '/storage/v1/object/public/forum-images/';
+        const idx = publicUrl.indexOf(marker);
+        if (idx === -1) return;
+        const path = decodeURIComponent(publicUrl.slice(idx + marker.length));
+        await db.storage.from('forum-images').remove([path]).catch(() => {});
+    }
+
+    // =========================================================
+    // 3. 登入狀態與資料載入
+    // =========================================================
+    function requireLoginPrompt() {
+        alert('請先登入會員，即可發佈貼文、留言、按愛心與珍藏喔！');
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) loginBtn.click();
+    }
+
+    async function loadUserContext(session) {
+        if (session && session.user) {
+            state.user = session.user;
+            const { data: prof } = await db
+                .from('profiles')
+                .select('nickname, has_pet')
+                .eq('id', state.user.id)
+                .single();
+            if (prof) {
+                state.profile = {
+                    nickname: prof.nickname || '毛孩好朋友',
+                    has_pet: prof.has_pet !== undefined ? prof.has_pet : true
+                };
+            }
+            await loadUserInteractions();
+        } else {
+            state.user = null;
+            state.userLikes.clear();
+            state.userBookmarks.clear();
+        }
+        renderFeed();
+        if (myActivityPanel.style.display === 'block') renderMyActivity();
+    }
+
+    async function loadUserInteractions() {
+        if (!state.user) return;
+        const [likesRes, bmRes] = await Promise.all([
+            db.from('forum_likes').select('target_type, target_id').eq('user_id', state.user.id),
+            db.from('forum_bookmarks').select('target_type, target_id').eq('user_id', state.user.id)
+        ]);
+        state.userLikes = new Set((likesRes.data || []).map(r => `${r.target_type}:${r.target_id}`));
+        state.userBookmarks = new Set((bmRes.data || []).map(r => `${r.target_type}:${r.target_id}`));
+    }
+
+    async function loadForumData() {
+        const [postsRes, commentsRes] = await Promise.all([
+            db.from('forum_posts').select('*').order('created_at', { ascending: false }),
+            db.from('forum_comments').select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (postsRes.error) {
+            postsContainer.innerHTML = `<div class="forum-empty">載入討論區失敗：${escapeHtml(postsRes.error.message)}</div>`;
+            return;
+        }
+
+        state.posts = postsRes.data || [];
+        state.allComments = commentsRes.data || [];
+        state.commentsByPost = new Map();
+
+        state.allComments.forEach(c => {
+            if (!state.commentsByPost.has(c.post_id)) {
+                state.commentsByPost.set(c.post_id, []);
+            }
+            state.commentsByPost.get(c.post_id).push(c);
+        });
+
+        renderFeed();
+        if (myActivityPanel.style.display === 'block') renderMyActivity();
+        handleUrlQueryJump();
+    }
+
+    // =========================================================
+    // 4. 篩選、排序與貼文列表渲染
+    // =========================================================
+    function getFilteredSortedPosts() {
+        let list = [...state.posts];
+
+        // 分類篩選
+        if (state.category !== 'all') {
+            list = list.filter(p => !p.is_deleted && p.category === state.category);
+        }
+
+        // 排序
+        if (state.sortBy === 'newest') {
+            list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        } else if (state.sortBy === 'oldest') {
+            list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        } else if (state.sortBy === 'likes') {
+            list.sort((a, b) => (b.likes_count - a.likes_count) || (new Date(b.created_at) - new Date(a.created_at)));
+        } else if (state.sortBy === 'comments') {
+            list.sort((a, b) => (b.comments_count - a.comments_count) || (new Date(b.created_at) - new Date(a.created_at)));
+        }
+
+        return list;
+    }
+
+    function renderFeed() {
+        const list = getFilteredSortedPosts();
+        forumResultInfo.textContent = `共 ${list.length} 則討論話題`;
+
+        if (list.length === 0) {
+            postsContainer.innerHTML = `
+                <div class="forum-empty">
+                    🐾 目前這個分類還沒有貼文，成為第一個分享毛孩故事的家長吧！
+                </div>`;
+            return;
+        }
+
+        postsContainer.innerHTML = list.map(post => renderPostCardHtml(post)).join('');
+    }
+
+    function renderPostCardHtml(post) {
+        const comments = state.commentsByPost.get(post.id) || [];
+        const isExpanded = state.expandedPosts.has(post.id);
+        const isOwner = state.user && state.user.id === post.user_id;
+        const isLiked = state.userLikes.has(`post:${post.id}`);
+        const isBookmarked = state.userBookmarks.has(`post:${post.id}`);
+        const badgeIcon = post.author_has_pet ? '🐾' : '🌱';
+
+        // 若貼文已軟刪除（代表下方還有留言），只顯示「此貼文已刪除」並保留下方留言區
+        if (post.is_deleted) {
+            return `
+                <article class="post-card is-soft-deleted" id="post-${post.id}" data-post-id="${post.id}">
+                    <div class="deleted-placeholder">
+                        <i class="fas fa-ban"></i>
+                        <span>此貼文已刪除</span>
+                    </div>
+                    <div class="post-actions-bar">
+                        <button type="button" class="action-chip-btn toggle-comments-btn" data-post-id="${post.id}">
+                            <i class="far fa-comment-dots"></i> 查看留言 (${comments.length})
+                        </button>
+                    </div>
+                    <div class="comments-wrapper" id="comments-wrap-${post.id}" style="display: ${isExpanded ? 'block' : 'none'};">
+                        ${renderCommentsSectionHtml(post.id, comments, true)}
+                    </div>
+                </article>`;
+        }
+
+        return `
+            <article class="post-card" id="post-${post.id}" data-post-id="${post.id}">
+                <div class="post-card-header">
+                    <div class="post-author-meta">
+                        <span class="cat-badge cat-${escapeHtml(post.category)}">${escapeHtml(post.category)}</span>
+                        <span class="author-name">${badgeIcon} ${escapeHtml(post.author_nickname)}</span>
+                        <span class="post-time">${formatDateTime(post.created_at)}</span>
+                    </div>
+                    ${isOwner ? `<button type="button" class="delete-btn delete-post-btn" data-post-id="${post.id}"><i class="far fa-trash-alt"></i> 刪除</button>` : ''}
+                </div>
+
+                <h3 class="post-title">${escapeHtml(post.title)}</h3>
+                <div class="post-body-text">${escapeHtml(post.content)}</div>
+
+                ${post.image_url && isSafeHttpUrl(post.image_url) ? `
+                    <div class="post-media-image">
+                        <img src="${escapeHtml(post.image_url)}" alt="貼文附圖" loading="lazy" class="zoomable-img">
+                    </div>` : ''}
+
+                ${post.video_url ? renderVideoBlock(post.video_url) : ''}
+
+                <div class="post-actions-bar">
+                    <button type="button" class="action-chip-btn like-btn ${isLiked ? 'liked' : ''}" data-type="post" data-id="${post.id}">
+                        <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i>
+                        <span>${post.likes_count}</span>
+                    </button>
+                    <button type="button" class="action-chip-btn toggle-comments-btn" data-post-id="${post.id}">
+                        <i class="far fa-comment-dots"></i>
+                        <span>留言 (${post.comments_count})</span>
+                    </button>
+                    <button type="button" class="action-chip-btn bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" data-type="post" data-id="${post.id}">
+                        <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark"></i>
+                        <span>${isBookmarked ? '已珍藏' : '珍藏'}</span>
+                    </button>
+                </div>
+
+                <div class="comments-wrapper" id="comments-wrap-${post.id}" style="display: ${isExpanded ? 'block' : 'none'};">
+                    ${renderCommentsSectionHtml(post.id, comments, false)}
+                </div>
+            </article>`;
+    }
+
+    function renderCommentsSectionHtml(postId, comments, isPostDeleted) {
+        // 整理樹狀結構：頂層留言與其子回覆
+        const topComments = comments.filter(c => !c.parent_id);
+        const repliesMap = new Map();
+        comments.filter(c => c.parent_id).forEach(r => {
+            if (!repliesMap.has(r.parent_id)) repliesMap.set(r.parent_id, []);
+            repliesMap.get(r.parent_id).push(r);
+        });
+
+        const formHtml = isPostDeleted ? '' : `
+            <form class="comment-form" data-post-id="${postId}" data-parent-id="">
+                <div class="comment-input-row">
+                    <textarea class="comment-textarea" placeholder="寫下你的留言或建議..." maxlength="1000" required></textarea>
+                </div>
+                <div class="comment-toolbar">
+                    <label class="comment-img-btn">
+                        <i class="fas fa-image"></i> 附加圖片 (自動轉 WebP)
+                        <input type="file" class="comment-img-input" accept="image/*" hidden>
+                    </label>
+                    <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                    <button type="submit" class="comment-submit-btn">送出留言</button>
+                </div>
+            </form>`;
+
+        if (topComments.length === 0) {
+            return `${formHtml}<div style="font-size:13.5px; color:#94a3b8; text-align:center; padding:8px;">目前還沒有留言，快來搶頭香吧！</div>`;
+        }
+
+        const listHtml = topComments.map(c => {
+            const replies = repliesMap.get(c.id) || [];
+            return renderSingleCommentHtml(c, false) +
+                replies.map(r => renderSingleCommentHtml(r, true)).join('');
+        }).join('');
+
+        return formHtml + listHtml;
+    }
+
+    function renderSingleCommentHtml(c, isReply) {
+        const isOwner = state.user && state.user.id === c.user_id;
+        const isLiked = state.userLikes.has(`comment:${c.id}`);
+        const isBookmarked = state.userBookmarks.has(`comment:${c.id}`);
+        const badgeIcon = c.author_has_pet ? '🐾' : '🌱';
+
+        if (c.is_deleted) {
+            return `
+                <div class="comment-item ${isReply ? 'is-reply' : ''} is-soft-deleted" id="comment-${c.id}">
+                    <div class="deleted-placeholder" style="padding:2px 0; font-size:13.5px;">
+                        <i class="fas fa-ban"></i>
+                        <span>此留言已刪除</span>
+                    </div>
+                </div>`;
+        }
+
+        return `
+            <div class="comment-item ${isReply ? 'is-reply' : ''}" id="comment-${c.id}" data-comment-id="${c.id}" data-post-id="${c.post_id}">
+                <div class="comment-header">
+                    <div>
+                        <span class="comment-author">${badgeIcon} ${escapeHtml(c.author_nickname)}</span>
+                        <span class="post-time" style="margin-left:6px;">${formatDateTime(c.created_at)}</span>
+                    </div>
+                    ${isOwner ? `<button type="button" class="delete-btn delete-comment-btn" data-comment-id="${c.id}" data-post-id="${c.post_id}" style="padding:2px 8px; font-size:11.5px;">刪除</button>` : ''}
+                </div>
+
+                <div class="comment-content">${escapeHtml(c.content)}</div>
+
+                ${c.image_url && isSafeHttpUrl(c.image_url) ? `
+                    <img src="${escapeHtml(c.image_url)}" alt="留言圖片" class="comment-image-thumb zoomable-img" loading="lazy">` : ''}
+
+                <div class="comment-actions">
+                    <button type="button" class="mini-action-btn like-btn ${isLiked ? 'liked' : ''}" data-type="comment" data-id="${c.id}">
+                        <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i> ${c.likes_count}
+                    </button>
+                    <button type="button" class="mini-action-btn bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" data-type="comment" data-id="${c.id}">
+                        <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark"></i> ${isBookmarked ? '已珍藏' : '珍藏'}
+                    </button>
+                    ${!isReply ? `<button type="button" class="mini-action-btn reply-toggle-btn" data-comment-id="${c.id}" data-post-id="${c.post_id}"><i class="fas fa-reply"></i> 回覆</button>` : ''}
+                </div>
+
+                <div class="reply-form-container" id="reply-box-${c.id}"></div>
+            </div>`;
+    }
+
+    // =========================================================
+    // 5. 事件委派：按讚、珍藏、展開留言、回覆、刪除、圖片放大
+    // =========================================================
+    postsContainer.addEventListener('click', async (e) => {
+        // 圖片點擊放大
+        const zoomImg = e.target.closest('.zoomable-img');
+        if (zoomImg) {
+            lightboxImg.src = zoomImg.src;
+            imageLightbox.style.display = 'flex';
+            return;
+        }
+
+        // 展開/收起留言區
+        const toggleBtn = e.target.closest('.toggle-comments-btn');
+        if (toggleBtn) {
+            const postId = toggleBtn.dataset.postId;
+            if (state.expandedPosts.has(postId)) {
+                state.expandedPosts.delete(postId);
+            } else {
+                state.expandedPosts.add(postId);
+            }
+            const wrap = document.getElementById(`comments-wrap-${postId}`);
+            if (wrap) wrap.style.display = state.expandedPosts.has(postId) ? 'block' : 'none';
+            return;
+        }
+
+        // 按讚 / 取消按讚
+        const likeBtn = e.target.closest('.like-btn');
+        if (likeBtn) {
+            if (!state.user) return requireLoginPrompt();
+            const type = likeBtn.dataset.type;
+            const id = likeBtn.dataset.id;
+            const key = `${type}:${id}`;
+            likeBtn.disabled = true;
+
+            if (state.userLikes.has(key)) {
+                const { error } = await db.from('forum_likes')
+                    .delete()
+                    .eq('user_id', state.user.id)
+                    .eq('target_type', type)
+                    .eq('target_id', id);
+                if (!error) state.userLikes.delete(key);
+            } else {
+                const { error } = await db.from('forum_likes').insert({
+                    user_id: state.user.id,
+                    target_type: type,
+                    target_id: id
+                });
+                if (!error) state.userLikes.add(key);
+            }
+            await loadForumData();
+            return;
+        }
+
+        // 珍藏 / 取消珍藏 (支援貼文與留言)
+        const bmBtn = e.target.closest('.bookmark-btn');
+        if (bmBtn) {
+            if (!state.user) return requireLoginPrompt();
+            const type = bmBtn.dataset.type;
+            const id = bmBtn.dataset.id;
+            const key = `${type}:${id}`;
+            bmBtn.disabled = true;
+
+            if (state.userBookmarks.has(key)) {
+                const { error } = await db.from('forum_bookmarks')
+                    .delete()
+                    .eq('user_id', state.user.id)
+                    .eq('target_type', type)
+                    .eq('target_id', id);
+                if (!error) state.userBookmarks.delete(key);
+            } else {
+                const { error } = await db.from('forum_bookmarks').insert({
+                    user_id: state.user.id,
+                    target_type: type,
+                    target_id: id
+                });
+                if (!error) state.userBookmarks.add(key);
+            }
+            renderFeed();
+            if (myActivityPanel.style.display === 'block') renderMyActivity();
+            return;
+        }
+
+        // 展開回覆表單
+        const replyToggle = e.target.closest('.reply-toggle-btn');
+        if (replyToggle) {
+            if (!state.user) return requireLoginPrompt();
+            const commentId = replyToggle.dataset.commentId;
+            const postId = replyToggle.dataset.postId;
+            const box = document.getElementById(`reply-box-${commentId}`);
+            if (!box) return;
+
+            if (box.innerHTML.trim() !== '') {
+                box.innerHTML = '';
+            } else {
+                box.innerHTML = `
+                    <form class="comment-form reply-form-box" data-post-id="${postId}" data-parent-id="${commentId}">
+                        <div class="comment-input-row">
+                            <textarea class="comment-textarea" placeholder="回覆此留言..." maxlength="1000" required></textarea>
+                        </div>
+                        <div class="comment-toolbar">
+                            <label class="comment-img-btn">
+                                <i class="fas fa-image"></i> 附圖 (WebP)
+                                <input type="file" class="comment-img-input" accept="image/*" hidden>
+                            </label>
+                            <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                            <button type="submit" class="comment-submit-btn">送出回覆</button>
+                        </div>
+                    </form>`;
+                box.querySelector('textarea').focus();
+            }
+            return;
+        }
+
+        // 智慧刪除貼文
+        const delPostBtn = e.target.closest('.delete-post-btn');
+        if (delPostBtn) {
+            if (!confirm('確定要刪除這篇貼文嗎？')) return;
+            const postId = delPostBtn.dataset.postId;
+            const { data, error } = await db.rpc('smart_delete_post', { p_post_id: postId });
+            if (error) {
+                alert('刪除失敗：' + error.message);
+            } else {
+                if (data && data.old_image_url) {
+                    await removeImageFromStorage(data.old_image_url);
+                }
+                await loadUserInteractions();
+                await loadForumData();
+            }
+            return;
+        }
+
+        // 智慧刪除留言
+        const delCommentBtn = e.target.closest('.delete-comment-btn');
+        if (delCommentBtn) {
+            if (!confirm('確定要刪除這則留言嗎？')) return;
+            const commentId = delCommentBtn.dataset.commentId;
+            const { data, error } = await db.rpc('smart_delete_comment', { p_comment_id: commentId });
+            if (error) {
+                alert('刪除失敗：' + error.message);
+            } else {
+                if (data && data.old_image_url) {
+                    await removeImageFromStorage(data.old_image_url);
+                }
+                await loadUserInteractions();
+                await loadForumData();
+            }
+        }
+    });
+
+    // 留言區圖片選擇預覽 WebP 狀態
+    postsContainer.addEventListener('change', async (e) => {
+        const imgInput = e.target.closest('.comment-img-input');
+        if (!imgInput || !imgInput.files[0]) return;
+        const form = imgInput.closest('.comment-form');
+        const statusEl = form.querySelector('.comment-img-status');
+        try {
+            statusEl.textContent = '轉換 WebP 中...';
+            const res = await convertImageToWebP(imgInput.files[0]);
+            form._webpBlob = res.blob;
+            statusEl.textContent = `已轉 WebP (${res.originalKB}KB → ${res.webpKB}KB)`;
+        } catch (err) {
+            alert(err.message);
+            imgInput.value = '';
+            statusEl.textContent = '';
+        }
+    });
+
+    // 送出留言 / 回覆
+    postsContainer.addEventListener('submit', async (e) => {
+        const form = e.target.closest('.comment-form');
+        if (!form) return;
+        e.preventDefault();
+
+        if (!state.user) return requireLoginPrompt();
+
+        const postId = form.dataset.postId;
+        const parentId = form.dataset.parentId || null;
+        const textarea = form.querySelector('.comment-textarea');
+        const submitBtn = form.querySelector('.comment-submit-btn');
+        const content = textarea.value.trim();
+        if (!content) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '送出中...';
+
+        try {
+            let imageUrl = null;
+            if (form._webpBlob) {
+                imageUrl = await uploadWebPToSupabase(form._webpBlob);
+            }
+
+            const { error } = await db.from('forum_comments').insert({
+                post_id: postId,
+                parent_id: parentId,
+                user_id: state.user.id,
+                author_nickname: state.profile.nickname,
+                author_has_pet: state.profile.has_pet,
+                content,
+                image_url: imageUrl
+            });
+
+            if (error) throw error;
+            state.expandedPosts.add(postId);
+            await loadForumData();
+        } catch (err) {
+            alert('留言失敗：' + err.message);
+            submitBtn.disabled = false;
+            submitBtn.textContent = '送出留言';
+        }
+    });
+
+    // =========================================================
+    // 6. 發佈新貼文流程 (含 WebP 壓縮與共用影片連結驗證)
+    // =========================================================
+    postCatBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            postCatBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.selectedPostCategory = btn.dataset.cat;
+        });
+    });
+
+    openNewPostBtn.addEventListener('click', () => {
+        if (!state.user) return requireLoginPrompt();
+        newPostModal.style.display = 'flex';
+        postTitleInput.focus();
+    });
+
+    closeNewPostModal.addEventListener('click', () => {
+        newPostModal.style.display = 'none';
+    });
+
+    triggerPostImageBtn.addEventListener('click', () => postImageInput.click());
+
+    postImageInput.addEventListener('change', async () => {
+        const file = postImageInput.files[0];
+        if (!file) return;
+        try {
+            postImageMetaText.textContent = '正在壓縮並轉換為 WebP...';
+            postImagePreviewWrap.style.display = 'block';
+            const { blob, originalKB, webpKB } = await convertImageToWebP(file);
+            state.pendingPostWebpBlob = blob;
+            postImagePreview.src = URL.createObjectURL(blob);
+            postImageMetaText.textContent = `✅ 已轉為 WebP：${originalKB} KB ➔ ${webpKB} KB`;
+        } catch (err) {
+            alert(err.message);
+            resetPostImagePreview();
+        }
+    });
+
+    function resetPostImagePreview() {
+        state.pendingPostWebpBlob = null;
+        postImageInput.value = '';
+        postImagePreview.src = '';
+        postImagePreviewWrap.style.display = 'none';
+    }
+
+    removePostImageBtn.addEventListener('click', resetPostImagePreview);
+
+    newPostForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.user) return requireLoginPrompt();
+
+        const title = postTitleInput.value.trim();
+        const content = postContentInput.value.trim();
+        const videoUrl = postVideoInput.value.trim();
+
+        if (!title || !content) return alert('請填寫標題與內容！');
+        if (videoUrl && !isSafeHttpUrl(videoUrl)) {
+            return alert('影片連結格式錯誤，請貼上以 https:// 開頭的正確分享連結！');
+        }
+
+        submitNewPostBtn.disabled = true;
+        submitNewPostBtn.textContent = '發佈中...';
+
+        try {
+            let imageUrl = null;
+            if (state.pendingPostWebpBlob) {
+                imageUrl = await uploadWebPToSupabase(state.pendingPostWebpBlob);
+            }
+
+            const { data, error } = await db.from('forum_posts').insert({
+                user_id: state.user.id,
+                author_nickname: state.profile.nickname,
+                author_has_pet: state.profile.has_pet,
+                category: state.selectedPostCategory,
+                title,
+                content,
+                image_url: imageUrl,
+                video_url: videoUrl || null
+            }).select().single();
+
+            if (error) throw error;
+
+            newPostForm.reset();
+            resetPostImagePreview();
+            newPostModal.style.display = 'none';
+
+            // 切回全部話題並以最新排序，定位到剛發的新貼文
+            state.category = 'all';
+            state.sortBy = 'newest';
+            sortSelect.value = 'newest';
+            categoryPills.forEach(p => p.classList.toggle('active', p.dataset.category === 'all'));
+
+            await loadForumData();
+            if (data && data.id) focusForumTarget('post', data.id, data.id);
+        } catch (err) {
+            alert('發佈失敗：' + err.message);
+        } finally {
+            submitNewPostBtn.disabled = false;
+            submitNewPostBtn.textContent = '🚀 立即發佈';
+        }
+    });
+
+    // =========================================================
+    // 7. 個人足跡專區 (我的貼文 / 留言 / 按讚 / 珍藏)
+    // =========================================================
+    myActivityBtn.addEventListener('click', () => {
+        if (!state.user) return requireLoginPrompt();
+        const isShowing = myActivityPanel.style.display === 'block';
+        if (isShowing) {
+            closeActivityPanel();
+        } else {
+            myActivityPanel.style.display = 'block';
+            myActivityBtn.classList.add('active');
+            renderMyActivity();
+            myActivityPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+
+    function closeActivityPanel() {
+        myActivityPanel.style.display = 'none';
+        myActivityBtn.classList.remove('active');
+    }
+
+    closeActivityBtn.addEventListener('click', closeActivityPanel);
+
+    activityTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            activityTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            state.activeActivityTab = tab.dataset.tab;
+            renderMyActivity();
+        });
+    });
+
+    function renderMyActivity() {
+        if (!state.user) return;
+        const uid = state.user.id;
+
+        const myPosts = state.posts.filter(p => p.user_id === uid && !p.is_deleted);
+        const myComments = state.allComments.filter(c => c.user_id === uid && !c.is_deleted);
+
+        const likedItems = [];
+        state.posts.forEach(p => {
+            if (!p.is_deleted && state.userLikes.has(`post:${p.id}`)) {
+                likedItems.push({ type: 'post', id: p.id, postId: p.id, title: p.title, snippet: p.content, time: p.created_at });
+            }
+        });
+        state.allComments.forEach(c => {
+            if (!c.is_deleted && state.userLikes.has(`comment:${c.id}`)) {
+                likedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at });
+            }
+        });
+
+        const bookmarkedItems = [];
+        state.posts.forEach(p => {
+            if (!p.is_deleted && state.userBookmarks.has(`post:${p.id}`)) {
+                bookmarkedItems.push({ type: 'post', id: p.id, postId: p.id, title: p.title, snippet: p.content, time: p.created_at });
+            }
+        });
+        state.allComments.forEach(c => {
+            if (!c.is_deleted && state.userBookmarks.has(`comment:${c.id}`)) {
+                bookmarkedItems.push({ type: 'comment', id: c.id, postId: c.post_id, title: `珍藏留言 · ${c.author_nickname}`, snippet: c.content, time: c.created_at });
+            }
+        });
+
+        document.getElementById('cntMyPosts').textContent = myPosts.length;
+        document.getElementById('cntMyComments').textContent = myComments.length;
+        document.getElementById('cntMyLikes').textContent = likedItems.length;
+        document.getElementById('cntMyBookmarks').textContent = bookmarkedItems.length;
+
+        let displayList = [];
+        if (state.activeActivityTab === 'my-posts') {
+            displayList = myPosts.map(p => ({ type: 'post', id: p.id, postId: p.id, title: `[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at }));
+        } else if (state.activeActivityTab === 'my-comments') {
+            displayList = myComments.map(c => ({ type: 'comment', id: c.id, postId: c.post_id, title: '我的留言', snippet: c.content, time: c.created_at }));
+        } else if (state.activeActivityTab === 'my-likes') {
+            displayList = likedItems;
+        } else if (state.activeActivityTab === 'my-bookmarks') {
+            displayList = bookmarkedItems;
+        }
+
+        if (displayList.length === 0) {
+            activityContentList.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px;">目前尚無相關紀錄</div>`;
+            return;
+        }
+
+        activityContentList.innerHTML = displayList.map(item => `
+            <div class="activity-item-card" data-jump-type="${item.type}" data-jump-id="${item.id}" data-jump-post="${item.postId}">
+                <div style="overflow:hidden;">
+                    <div style="font-weight:700; color:#0f172a; font-size:14.5px; margin-bottom:4px;">
+                        <span class="fsi-type-tag ${item.type === 'post' ? 'type-post' : 'type-comment'}">${item.type === 'post' ? '貼文' : '留言'}</span>
+                        ${escapeHtml(item.title)}
+                    </div>
+                    <div class="fsi-snippet">${escapeHtml(item.snippet)}</div>
+                </div>
+                <span style="font-size:12px; color:#0284c7; white-space:nowrap; font-weight:bold;">前往定位 ➔</span>
+            </div>
+        `).join('');
+    }
+
+    activityContentList.addEventListener('click', (e) => {
+        const card = e.target.closest('.activity-item-card');
+        if (!card) return;
+        closeActivityPanel();
+        focusForumTarget(card.dataset.jumpType, card.dataset.jumpId, card.dataset.jumpPost);
+    });
+
+    // =========================================================
+    // 8. 討論區專屬搜尋欄 + 鍵盤上下鍵選擇 + 專屬掃光跳轉動畫
+    // =========================================================
+    function buildForumSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) return [];
+        const results = [];
+
+        state.posts.forEach(p => {
+            if (p.is_deleted) return;
+            const hay = `${p.category} ${p.title} ${p.content} ${p.author_nickname}`.toLowerCase();
+            if (hay.includes(q)) {
+                results.push({
+                    type: 'post',
+                    id: p.id,
+                    postId: p.id,
+                    title: `[${p.category}] ${p.title}`,
+                    snippet: p.content
+                });
+            }
+        });
+
+        state.allComments.forEach(c => {
+            if (c.is_deleted) return;
+            const hay = `${c.content} ${c.author_nickname}`.toLowerCase();
+            if (hay.includes(q)) {
+                results.push({
+                    type: 'comment',
+                    id: c.id,
+                    postId: c.post_id,
+                    title: `留言 · ${c.author_nickname}`,
+                    snippet: c.content
+                });
+            }
+        });
+
+        return results.slice(0, 10);
+    }
+
+    function renderSearchDropdown() {
+        const raw = searchInput.value.trim();
+        // 過濾尚未選字完成的注音符號，防止輸入法閃退
+        const clean = raw.replace(/[\u3105-\u3129\u02CA\u02C7\u02CB\u02D9]/g, '').trim();
+        searchClear.style.display = raw ? 'inline-block' : 'none';
+
+        if (raw && !clean) return;
+        searchKbIndex = -1;
+
+        if (!clean) {
+            searchDropdown.style.display = 'none';
+            searchDropdown.innerHTML = '';
+            return;
+        }
+
+        const results = buildForumSearchResults(clean);
+        if (results.length === 0) {
+            searchDropdown.innerHTML = `<div style="padding:14px; text-align:center; color:#94a3b8; font-size:13.5px;">找不到包含「${escapeHtml(clean)}」的討論內容</div>`;
+            searchDropdown.style.display = 'block';
+            return;
+        }
+
+        searchDropdown.innerHTML = results.map((r, i) => `
+            <div class="forum-search-item" data-idx="${i}" data-type="${r.type}" data-id="${r.id}" data-post-id="${r.postId}">
+                <div class="fsi-top">
+                    <span class="fsi-type-tag ${r.type === 'post' ? 'type-post' : 'type-comment'}">${r.type === 'post' ? '貼文' : '留言'}</span>
+                    <span>${escapeHtml(r.title)}</span>
+                </div>
+                <div class="fsi-snippet">${escapeHtml(r.snippet)}</div>
+            </div>
+        `).join('');
+        searchDropdown.style.display = 'block';
+    }
+
+    searchInput.addEventListener('input', renderSearchDropdown);
+    searchInput.addEventListener('focus', renderSearchDropdown);
+
+    searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        searchDropdown.style.display = 'none';
+        searchInput.focus();
+    });
+
+    searchDropdown.addEventListener('click', (e) => {
+        const item = e.target.closest('.forum-search-item');
+        if (!item) return;
+        searchDropdown.style.display = 'none';
+        searchInput.blur();
+        focusForumTarget(item.dataset.type, item.dataset.id, item.dataset.postId);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+        const items = searchDropdown.querySelectorAll('.forum-search-item');
+
+        if (e.key === 'ArrowDown' && items.length > 0) {
+            e.preventDefault();
+            searchKbIndex = (searchKbIndex + 1) % items.length;
+            updateSearchKbActive(items);
+        } else if (e.key === 'ArrowUp' && items.length > 0) {
+            e.preventDefault();
+            searchKbIndex = (searchKbIndex - 1 + items.length) % items.length;
+            updateSearchKbActive(items);
+        } else if (e.key === 'Enter') {
+            if (e.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            if (searchKbIndex >= 0 && items[searchKbIndex]) {
+                items[searchKbIndex].click();
+            } else if (items.length > 0) {
+                items[0].click();
+            } else {
+                searchBtn.click();
+            }
+        } else if (e.key === 'Escape') {
+            searchDropdown.style.display = 'none';
+        }
+    });
+
+    function updateSearchKbActive(items) {
+        items.forEach((el, idx) => el.classList.toggle('kb-active', idx === searchKbIndex));
+        if (items[searchKbIndex]) {
+            items[searchKbIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    searchBtn.addEventListener('click', () => {
+        const clean = searchInput.value.trim().replace(/[\u3105-\u3129\u02CA\u02C7\u02CB\u02D9]/g, '').trim();
+        if (!clean) return alert('請輸入討論區搜尋關鍵字！');
+        const results = buildForumSearchResults(clean);
+        searchDropdown.style.display = 'none';
+        searchInput.blur();
+        if (results.length > 0) {
+            focusForumTarget(results[0].type, results[0].id, results[0].postId);
+        } else {
+            alert(`討論區中找不到與「${clean}」相關的貼文或留言。`);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#forumSearchWrapper')) {
+            searchDropdown.style.display = 'none';
+        }
+    });
+
+    // 🌟 討論區專屬定位與雷達掃光動畫
+    function focusForumTarget(type, targetId, postId) {
+        // 確保分類切回「全部」，避免目標貼文被分類隱藏
+        if (state.category !== 'all') {
+            state.category = 'all';
+            categoryPills.forEach(p => p.classList.toggle('active', p.dataset.category === 'all'));
+        }
+
+        // 若目標是留言，自動展開所屬貼文的留言區
+        if (type === 'comment' && postId) {
+            state.expandedPosts.add(postId);
+        }
+        renderFeed();
+
+        const domId = type === 'comment' ? `comment-${targetId}` : `post-${targetId}`;
+        const el = document.getElementById(domId);
+        if (!el) return;
+
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+                // 先移除其他殘留焦點
+                document.querySelectorAll('.forum-search-spotlight').forEach(node => {
+                    node.classList.remove('forum-search-spotlight');
+                });
+                void el.offsetWidth; // 強制重繪
+                el.classList.add('forum-search-spotlight');
+                setTimeout(() => {
+                    el.classList.remove('forum-search-spotlight');
+                }, 3600);
+            }, 350);
+        }, 80);
+    }
+
+    // 支援從首頁熱門話題帶入 ?q= 關鍵字自動跳轉
+    function handleUrlQueryJump() {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q');
+        if (!q || state._urlHandled) return;
+        state._urlHandled = true;
+        searchInput.value = q;
+        const results = buildForumSearchResults(q);
+        if (results.length > 0) {
+            focusForumTarget(results[0].type, results[0].id, results[0].postId);
+        }
+    }
+
+    // =========================================================
+    // 9. 分類與排序事件、燈箱關閉與初始化
+    // =========================================================
+    categoryPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            categoryPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            state.category = pill.dataset.category;
+            renderFeed();
+        });
+    });
+
+    sortSelect.addEventListener('change', () => {
+        state.sortBy = sortSelect.value;
+        renderFeed();
+    });
+
+    lightboxClose.addEventListener('click', () => { imageLightbox.style.display = 'none'; });
+    imageLightbox.addEventListener('click', (e) => {
+        if (e.target === imageLightbox) imageLightbox.style.display = 'none';
+    });
+
+    // 監聽登入狀態與初始載入
+    db.auth.onAuthStateChange((_event, session) => {
+        loadUserContext(session);
+    });
+
+    db.auth.getSession().then(({ data }) => {
+        loadUserContext(data.session);
+        loadForumData();
+    });
+});
