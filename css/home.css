@@ -1344,3 +1344,244 @@ body {
 .autocomplete-active {
     background-color: #e0f0e8 !important; 
 }
+
+/* =========================================================
+   20. 首頁下方：毛孩交流討論區精選預覽 
+   ========================================================= */
+.home-forum-preview {
+    grid-column: 1 / -1;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px 26px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e3ece6;
+    box-sizing: border-box;
+    margin-top: 8px;
+}
+
+.forum-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #edf3ef;
+}
+
+.forum-preview-title-group h3 {
+    margin: 0 0 4px 0;
+    font-size: 21px;
+    color: #245c3d;
+}
+
+.forum-preview-title-group p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #64748b;
+}
+
+.forum-preview-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.preview-sort-pills {
+    display: inline-flex;
+    background: #f1f6f3;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 4px;
+}
+
+.preview-pill {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.preview-pill.active {
+    background: #24b657;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(36, 182, 87, 0.25);
+}
+
+.preview-post-btn {
+    background: #f59e0b;
+    color: #ffffff !important;
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: bold;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+
+.preview-post-btn:hover {
+    background: #d97706;
+    transform: translateY(-2px);
+}
+
+.home-forum-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.preview-loading,
+.preview-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 16px;
+    color: #64748b;
+    font-size: 14.5px;
+    background: #f8fbf9;
+    border-radius: 12px;
+    border: 1px dashed #d3e4d8;
+}
+
+.preview-post-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #fbfdfb;
+    border: 1px solid #e2ece5;
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-decoration: none !important;
+    color: inherit;
+    transition: all 0.22s ease;
+}
+
+.preview-post-card:hover {
+    background: #ffffff;
+    border-color: #24b657;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(36, 182, 87, 0.12);
+}
+
+.preview-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.preview-cat-badge {
+    font-size: 11.5px;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+}
+
+.preview-cat-badge.cat-分享 { background: #10b981; }
+.preview-cat-badge.cat-提問 { background: #f59e0b; }
+.preview-cat-badge.cat-聊天 { background: #0ea5e9; }
+.preview-cat-badge.cat-求助 { background: #ef4444; }
+
+.preview-card-time {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.preview-card-title {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.preview-card-excerpt {
+    margin: 0 0 12px 0;
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.preview-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #64748b;
+    padding-top: 10px;
+    border-top: 1px solid #edf3ef;
+}
+
+.preview-author {
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.preview-media-tag {
+    font-size: 11px;
+    background: #eef6f0;
+    color: #2d7a4f;
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+
+.preview-stats {
+    display: inline-flex;
+    gap: 10px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.forum-preview-footer {
+    margin-top: 18px;
+    text-align: center;
+}
+
+.preview-more-btn {
+    display: inline-block;
+    padding: 10px 26px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2d7a4f, #24b657);
+    color: #ffffff !important;
+    font-size: 14.5px;
+    font-weight: bold;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(36, 182, 87, 0.25);
+    transition: all 0.2s ease;
+}
+
+.preview-more-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(36, 182, 87, 0.35);
+}
+
+@media (max-width: 768px) {
+    .home-forum-preview {
+        padding: 18px 15px;
+    }
+
+    .home-forum-grid {
+        grid-template-columns: 1fr;
+    }
+}
