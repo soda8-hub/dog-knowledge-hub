@@ -2097,9 +2097,6 @@ body {
 /* =========================================================
    22. 首頁輪播圖超連結樣式、統一毛孩品種自訂下拉選單 & 註銷密碼確認框 (首頁/討論區共用)
    ========================================================= */
-/* =========================================================
-   22. 首頁輪播圖超連結樣式、統一毛孩品種自訂下拉選單 & 註銷密碼確認框 (首頁/討論區共用)
-   ========================================================= */
 .carousel-track {
     width: 100%;
 }
@@ -2170,19 +2167,39 @@ body {
     }
 }
 
+/* 精簡底部圓點膠囊：移除多餘行高，緊貼圓點不顯笨重 */
 .carousel-dots {
     left: 50%;
     transform: translateX(-50%);
+    bottom: 12px;
     width: auto;
-    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 9px;
+    line-height: 0;
     border-radius: 999px;
-    background: rgba(20, 42, 30, 0.35);
+    background: rgba(20, 42, 30, 0.32);
     z-index: 8;
 }
 
+.carousel-dots .dot {
+    margin: 0;
+    width: 8px;
+    height: 8px;
+}
+
+.carousel-dots .dot.active {
+    width: 20px;
+}
+
 @media screen and (max-width: 768px) {
+    /* 讓正方形橫幅在手機上完整撐滿容器寬度，不再縮小留白邊 */
     .carousel-slide-link .carousel-slide {
-        height: clamp(240px, 76vw, 340px);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        max-height: 440px;
     }
 
     .carousel-link-hint {
@@ -2194,9 +2211,10 @@ body {
 
     .carousel-dots {
         bottom: 10px;
+        padding: 4px 8px;
+        gap: 5px;
     }
 }
-
 /* 個人檔案：與討論區一致的圓角圖示自訂品種下拉選單 */
 .pet-row {
     display: flex !important;
