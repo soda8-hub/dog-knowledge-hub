@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const postTitleInput = document.getElementById('postTitleInput');
     const postContentInput = document.getElementById('postContentInput');
     const postVideoInput = document.getElementById('postVideoInput');
+    const postAnonymousCheck = document.getElementById('postAnonymousCheck');
     const postImageInput = document.getElementById('postImageInput');
     const triggerPostImageBtn = document.getElementById('triggerPostImageBtn');
     const postImagePreviewWrap = document.getElementById('postImagePreviewWrap');
@@ -375,9 +376,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOwner = state.user && state.user.id === post.user_id;
         const isLiked = state.userLikes.has(`post:${post.id}`);
         const isBookmarked = state.userBookmarks.has(`post:${post.id}`);
-        const badgeIcon = post.author_has_pet
-            ? '<i class="fas fa-paw" title="毛孩家長"></i>'
-            : '<i class="fas fa-seedling" title="準備養狗"></i>';
+        const isAnonymous = Boolean(post.is_anonymous);
+        const displayAuthorName = isAnonymous ? '匿名毛孩家長' : post.author_nickname;
+        const badgeIcon = isAnonymous
+            ? '<i class="fas fa-user-secret" title="完全匿名發佈"></i>'
+            : (post.author_has_pet
+                ? '<i class="fas fa-paw" title="毛孩家長"></i>'
+                : '<i class="fas fa-seedling" title="準備養狗"></i>');
         const catIconClass = CATEGORY_ICON[post.category] || 'fas fa-tag';
 
         if (post.is_deleted) {
@@ -403,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="post-card-header">
                     <div class="post-author-meta">
                         <span class="cat-badge cat-${escapeHtml(post.category)}"><i class="${catIconClass}"></i> ${escapeHtml(post.category)}</span>
-                        <span class="author-name">${badgeIcon} ${escapeHtml(post.author_nickname)}</span>
+                        <span class="author-name">${badgeIcon} ${escapeHtml(displayAuthorName)}</span>
                         <span class="post-time">${formatDateTime(post.created_at)}</span>
                     </div>
                     ${isOwner ? `<button type="button" class="delete-btn delete-post-btn" data-post-id="${post.id}"><i class="far fa-trash-alt"></i> 刪除</button>` : ''}
@@ -451,15 +456,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const formHtml = isPostDeleted ? '' : `
             <form class="comment-form" data-post-id="${postId}" data-parent-id="">
                 <div class="comment-input-row">
-                    <textarea class="comment-textarea" placeholder="寫下你的留言或建議..." maxlength="1000" required></textarea>
+                    <textarea class="comment-textarea" placeholder="友善留言，請尊重彼此與毛孩...（Enter 送出 / Shift + Enter 換行）" maxlength="1000" required></textarea>
+                </div>
+                <div class="comment-video-input-row" style="display: none;">
+                    <input type="url" class="comment-video-input" placeholder="貼上 YouTube / Shorts / Google Drive 影片共用連結（選填）...">
                 </div>
                 <div class="comment-toolbar">
-                    <label class="comment-img-btn">
-                        <i class="fas fa-image"></i> 附加圖片 (自動轉 WebP)
-                        <input type="file" class="comment-img-input" accept="image/*" hidden>
-                    </label>
-                    <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                    <div class="comment-media-controls">
+                        <label class="comment-img-btn">
+                            <i class="fas fa-image"></i> 附加圖片 (WebP)
+                            <input type="file" class="comment-img-input" accept="image/*" hidden>
+                        </label>
+                        <button type="button" class="comment-video-toggle-btn">
+                            <i class="fas fa-video"></i> 附加影片連結
+                        </button>
+                        <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                    </div>
                     <button type="submit" class="comment-submit-btn">送出留言</button>
+                </div>
+                <div class="comment-guideline-hint">
+                    <i class="fas fa-heart"></i> 友善原則：不人身攻擊、不惡意引戰；留言採會員暱稱顯示。
                 </div>
             </form>`;
 
@@ -509,6 +525,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${c.image_url && isSafeHttpUrl(c.image_url) ? `
                     <img src="${escapeHtml(c.image_url)}" alt="留言圖片" class="comment-image-thumb zoomable-img" loading="lazy">` : ''}
 
+                ${c.video_url ? `<div class="comment-video-wrap">${renderVideoBlock(c.video_url)}</div>` : ''}
+
                 <div class="comment-actions">
                     <button type="button" class="mini-action-btn like-btn ${isLiked ? 'liked' : ''}" data-type="comment" data-id="${c.id}">
                         <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i> ${c.likes_count}
@@ -527,6 +545,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. 事件委派：按讚、珍藏、展開留言、回覆、刪除、圖片放大
     // =========================================================
     postsContainer.addEventListener('click', async (e) => {
+        // 展開/收起留言影片連結輸入框
+        const videoToggleBtn = e.target.closest('.comment-video-toggle-btn');
+        if (videoToggleBtn) {
+            const form = videoToggleBtn.closest('.comment-form');
+            const row = form ? form.querySelector('.comment-video-input-row') : null;
+            if (row) {
+                const willShow = row.style.display === 'none';
+                row.style.display = willShow ? 'block' : 'none';
+                videoToggleBtn.classList.toggle('active', willShow);
+                if (willShow) {
+                    const inp = row.querySelector('.comment-video-input');
+                    if (inp) inp.focus();
+                }
+            }
+            return;
+        }
+
         const zoomImg = e.target.closest('.zoomable-img');
         if (zoomImg) {
             lightboxImg.src = zoomImg.src;
@@ -616,14 +651,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 box.innerHTML = `
                     <form class="comment-form reply-form-box" data-post-id="${postId}" data-parent-id="${commentId}">
                         <div class="comment-input-row">
-                            <textarea class="comment-textarea" placeholder="回覆此留言..." maxlength="1000" required></textarea>
+                            <textarea class="comment-textarea" placeholder="友善回覆此留言...（Enter 送出 / Shift + Enter 換行）" maxlength="1000" required></textarea>
+                        </div>
+                        <div class="comment-video-input-row" style="display: none;">
+                            <input type="url" class="comment-video-input" placeholder="貼上 YouTube / Shorts / Google Drive 影片共用連結（選填）...">
                         </div>
                         <div class="comment-toolbar">
-                            <label class="comment-img-btn">
-                                <i class="fas fa-image"></i> 附圖 (WebP)
-                                <input type="file" class="comment-img-input" accept="image/*" hidden>
-                            </label>
-                            <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                            <div class="comment-media-controls">
+                                <label class="comment-img-btn">
+                                    <i class="fas fa-image"></i> 附圖 (WebP)
+                                    <input type="file" class="comment-img-input" accept="image/*" hidden>
+                                </label>
+                                <button type="button" class="comment-video-toggle-btn">
+                                    <i class="fas fa-video"></i> 影片連結
+                                </button>
+                                <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
+                            </div>
                             <button type="submit" class="comment-submit-btn">送出回覆</button>
                         </div>
                     </form>`;
@@ -683,6 +726,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 留言與回覆框：按 Enter 立即送出（避開中文輸入法選字），Shift + Enter 換行
+    postsContainer.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.shiftKey) return;
+        if (e.isComposing || e.keyCode === 229) return;
+        const textarea = e.target.closest('.comment-textarea');
+        if (!textarea) return;
+        e.preventDefault();
+        const form = textarea.closest('.comment-form');
+        if (form) form.requestSubmit();
+    });
+
     postsContainer.addEventListener('submit', async (e) => {
         const form = e.target.closest('.comment-form');
         if (!form) return;
@@ -693,9 +747,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const postId = form.dataset.postId;
         const parentId = form.dataset.parentId || null;
         const textarea = form.querySelector('.comment-textarea');
+        const videoInput = form.querySelector('.comment-video-input');
         const submitBtn = form.querySelector('.comment-submit-btn');
         const content = textarea.value.trim();
+        const videoUrl = videoInput ? videoInput.value.trim() : '';
+
         if (!content) return;
+        if (videoUrl && !isSafeHttpUrl(videoUrl)) {
+            return alert('影片連結格式錯誤，請貼上以 https:// 開頭的正確分享連結！');
+        }
 
         submitBtn.disabled = true;
         submitBtn.textContent = '送出中...';
@@ -713,7 +773,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 author_nickname: state.profile.nickname,
                 author_has_pet: state.profile.has_pet,
                 content,
-                image_url: imageUrl
+                image_url: imageUrl,
+                video_url: videoUrl || null
             });
 
             if (error) throw error;
@@ -774,6 +835,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     removePostImageBtn.addEventListener('click', resetPostImagePreview);
 
+    // 發佈貼文內文框：按 Enter 送出（避開中文輸入法選字），Shift + Enter 換行
+    if (postContentInput) {
+        postContentInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' || e.shiftKey) return;
+            if (e.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            newPostForm.requestSubmit();
+        });
+    }
+
     newPostForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.user) return requireLoginPrompt();
@@ -781,6 +852,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = postTitleInput.value.trim();
         const content = postContentInput.value.trim();
         const videoUrl = postVideoInput.value.trim();
+        const isAnonymous = postAnonymousCheck ? postAnonymousCheck.checked : false;
 
         if (!title || !content) return alert('請填寫標題與內容！');
         if (videoUrl && !isSafeHttpUrl(videoUrl)) {
@@ -798,8 +870,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const { data, error } = await db.from('forum_posts').insert({
                 user_id: state.user.id,
-                author_nickname: state.profile.nickname,
+                author_nickname: isAnonymous ? '匿名毛孩家長' : state.profile.nickname,
                 author_has_pet: state.profile.has_pet,
+                is_anonymous: isAnonymous,
                 category: state.selectedPostCategory,
                 title,
                 content,
@@ -897,7 +970,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let displayList = [];
         if (state.activeActivityTab === 'my-posts') {
-            displayList = myPosts.map(p => ({ type: 'post', id: p.id, postId: p.id, title: `[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at }));
+            displayList = myPosts.map(p => ({ type: 'post', id: p.id, postId: p.id, title: `${p.is_anonymous ? '[匿名] ' : ''}[${p.category}] ${p.title}`, snippet: p.content, time: p.created_at }));
         } else if (state.activeActivityTab === 'my-comments') {
             displayList = myComments.map(c => ({ type: 'comment', id: c.id, postId: c.post_id, title: '我的留言', snippet: c.content, time: c.created_at }));
         } else if (state.activeActivityTab === 'my-likes') {
@@ -1085,7 +1158,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!el) return;
 
         setTimeout(() => {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // 動態計算上方吸頂控制列高度，確保無論貼文多長，頂部都能完整停在控制列下方 20px、絕不遮擋
+            const controlBar = document.querySelector('.forum-control-bar');
+            const barHeight = controlBar ? controlBar.offsetHeight : 120;
+            const targetTop = Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - barHeight - 20);
+            window.scrollTo({ top: targetTop, behavior: 'smooth' });
+
             setTimeout(() => {
                 document.querySelectorAll('.forum-search-spotlight').forEach(node => {
                     node.classList.remove('forum-search-spotlight');
@@ -1095,8 +1173,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     el.classList.remove('forum-search-spotlight');
                 }, 3600);
-            }, 350);
-        }, 80);
+            }, 400);
+        }, 120);
     }
 
     function handleUrlQueryJump() {
