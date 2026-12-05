@@ -273,9 +273,14 @@
                     </div>
                     <div id="aiImagePreviewBox" class="ai-preview-box" style="display: none;">
                         <img id="aiPreviewImg" src="" alt="待辨識狗狗照片">
-                        <button type="button" id="aiChangePhotoBtn" class="ai-secondary-btn">
-                            <i class="fas fa-sync-alt"></i> 更換其他照片
-                        </button>
+                        <div class="ai-preview-actions">
+                            <button type="button" id="aiChangePhotoBtn" class="ai-secondary-btn">
+                                <i class="fas fa-sync-alt"></i> 更換照片
+                            </button>
+                            <button type="button" id="aiResetPhotoBtn" class="ai-cancel-btn">
+                                <i class="fas fa-times"></i> 取消重置
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -300,7 +305,12 @@
                 <!-- 模型狀態與辨識結果 -->
                 <div id="aiStatusMsg" class="ai-status-msg" style="display: none;"></div>
                 <div id="aiResultsBox" class="ai-results-box" style="display: none;">
-                    <div class="ai-results-title"><i class="fas fa-poll-h ic-green"></i> 辨識結果（前 3 名）</div>
+                    <div class="ai-results-header">
+                        <div class="ai-results-title"><i class="fas fa-poll-h ic-green"></i> 辨識結果（前 3 名）</div>
+                        <button type="button" id="aiClearResultsBtn" class="ai-reset-mini-btn" title="清除結果並恢復原樣">
+                            <i class="fas fa-undo"></i> 恢復原樣
+                        </button>
+                    </div>
                     <div id="aiPredictionsList" class="ai-predictions-list"></div>
                     <div id="aiBreedLinkWrap" class="ai-breed-link-wrap"></div>
                 </div>
