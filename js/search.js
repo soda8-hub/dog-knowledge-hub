@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (history.length > 0) {
                     const header = document.createElement('div');
                     header.style.cssText = 'padding: 8px 14px; font-size: 12px; color: #888; background: #f8fbf9; display: flex; justify-content: space-between; border-bottom: 1px solid #eee; user-select: none;';
-                    header.innerHTML = `<span>🕒 最近搜尋</span><span id="clearHistory" style="cursor:pointer; color:#d9534f; font-weight:bold;">清除</span>`;
+                    header.innerHTML = `<span><i class="far fa-clock" style="margin-right:5px; color:#5a8a6a;"></i>最近搜尋</span><span id="clearHistory" style="cursor:pointer; color:#d9534f; font-weight:bold;">清除</span>`;
                     suggestionsBox.appendChild(header);
 
                     const clearBtn = header.querySelector('#clearHistory');
