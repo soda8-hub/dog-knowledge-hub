@@ -191,7 +191,7 @@
 
                 <div class="form-group">
                     <label for="postContentInput">3. 詳細內容 <span class="req">*</span></label>
-                    <textarea id="postContentInput" class="modal-input forum-textarea" rows="5" maxlength="2000" placeholder="寫下您想分享的故事、疑問或細節..." required></textarea>
+                    <textarea id="postContentInput" class="modal-input forum-textarea" rows="5" maxlength="2000" placeholder="寫下您想分享的故事、疑問或細節...（按 Enter 立即發佈，Shift + Enter 換行）" required></textarea>
                 </div>
 
                 <div class="form-group">
@@ -219,8 +219,26 @@
                     </small>
                 </div>
 
-                <button type="submit" id="submitNewPostBtn" class="modal-btn primary-btn" style="margin-top: 12px;">
-                    <i class="fas fa-paper-plane"></i> 立即發佈
+                <div class="form-group anonymous-option-box">
+                    <label class="anonymous-toggle-label" for="postAnonymousCheck">
+                        <input type="checkbox" id="postAnonymousCheck">
+                        <span class="anonymous-toggle-text">
+                            <i class="fas fa-user-secret"></i>
+                            <strong>以完全匿名方式發佈</strong>
+                            <small>（將隱藏您的暱稱與飼養狀態，顯示為「匿名毛孩家長」；您仍可在「我的足跡」中查看與刪除）</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="community-guideline-box">
+                    <i class="fas fa-heart"></i>
+                    <div>
+                        <strong>友善發言公約：</strong>請秉持尊重與同理心進行交流，避免人身攻擊、言語羞辱、惡意引戰或散播未經證實的醫療偏方，一起守護溫暖的毛孩討論空間。
+                    </div>
+                </div>
+
+                <button type="submit" id="submitNewPostBtn" class="modal-btn primary-btn" style="margin-top: 10px;">
+                    <i class="fas fa-paper-plane"></i> 立即發佈（Enter）
                 </button>
             </form>
         </div>
