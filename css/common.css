@@ -2,7 +2,7 @@
 
 /* =============================================
    全站共用樣式表 (common.css)
-   徹底清理版：結合 UX 生動化與手機版呼吸感大改造
+   徹底清理版：結合 UX 生動化、向量圖示與手機版呼吸感
    ============================================= */
 
 :root {
@@ -169,7 +169,7 @@ section,
 }
 
 /* =============================================
-   3. 標題系統與表格
+   3. 標題系統、向量圖示配色與表格
    ============================================= */
 h2 {
     color: var(--green-dark);
@@ -196,9 +196,21 @@ h4 {
     color: var(--text-main);
     font-size: 21px;
     margin-bottom: 10px;
-    padding-left: 10px;
-    border-left: 4px solid var(--accent);
+    padding-left: 0 !important;
+    border-left: none !important;
 }
+
+.category-section h2 i,
+.category-section h4 i {
+    margin-right: 6px;
+}
+
+/* 語意狀態圖示配色 */
+.ic-safe   { color: var(--green-main); }
+.ic-warn   { color: #d35400; }
+.ic-danger { color: var(--danger); }
+.ic-info   { color: #0284c7; }
+.ic-dark   { color: var(--green-dark); }
 
 table {
     width: 100%;
@@ -228,14 +240,14 @@ tr:hover { background-color: var(--green-light); }
 
 .item-card, .dog-card, .sub-card, .danger-card, .age-card {
     border: 1px solid var(--border);
-    border-top: 5px solid var(--green-main); 
+    border-top: 5px solid var(--green-main);
     border-radius: var(--radius-md);
     padding: 20px;
     background: var(--bg-white);
     display: flex;
     flex-direction: column;
     height: 100%;
-    word-wrap: break-word; 
+    word-wrap: break-word;
     overflow-wrap: break-word;
     position: relative;
     scroll-margin-top: 105px;
@@ -245,7 +257,7 @@ tr:hover { background-color: var(--green-light); }
 /* 危險食物卡片紅色帶 */
 .danger-card { border-top-color: var(--danger) !important; }
 
-/* 🌟 卡片懸停立體上浮特效 */
+/* 卡片懸停立體上浮特效 */
 .item-card:hover, .dog-card:hover, .sub-card:hover, .danger-card:hover, .age-card:hover {
     transform: translateY(-6px) !important;
     box-shadow: 0 12px 24px rgba(36, 182, 87, 0.15) !important;
@@ -261,7 +273,7 @@ tr:hover { background-color: var(--green-light); }
 }
 
 /* 卡片標題懸停右移 */
-.item-card:hover .item-name, 
+.item-card:hover .item-name,
 .dog-card:hover .dog-name {
     transform: translateX(4px);
 }
@@ -328,7 +340,7 @@ tr:hover { background-color: var(--green-light); }
 .food-danger {
     background-color: var(--danger-bg);
     border: 2px dashed var(--danger);
-    padding: 20px; 
+    padding: 20px;
     border-radius: var(--radius-md);
     margin-bottom: 30px;
 }
@@ -336,7 +348,7 @@ tr:hover { background-color: var(--green-light); }
 .food-warning {
     background-color: #fffaf0;
     border: 2px dashed var(--accent-yellow);
-    padding: 20px; 
+    padding: 20px;
     border-radius: var(--radius-md);
     margin-bottom: 30px;
 }
@@ -367,8 +379,15 @@ tr:hover { background-color: var(--green-light); }
 .highlight-box { background-color: var(--green-bg); border-left: 5px solid var(--green-main); padding: 16px 20px; margin: 16px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .highlight-box h3 { margin-top: 0; background: none; padding: 0; color: var(--green-dark); }
 .category-block { border-top: 5px solid var(--green-main); border-left: none; }
-.category-block>h2::before { content: "🦴"; margin-right: 8px; font-size: 24px; }
-.category-block>h2 { border-left: none; padding-left: 0; }
+.category-block > h2::before {
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: "\f5d7";
+    color: var(--green-main);
+    margin-right: 10px;
+    font-size: 22px;
+}
+.category-block > h2 { border-left: none; padding-left: 0; }
 .item-group { margin-bottom: 20px; }
 .item-title { font-weight: bold; color: var(--green-dark); display: block; font-size: 19px; margin-bottom: 5px; }
 .item-desc { margin: 0; padding-left: 18px; position: relative; color: var(--text-muted); font-size: 16px; }
@@ -376,15 +395,38 @@ tr:hover { background-color: var(--green-light); }
 .care-section { border-left: 6px solid var(--green-main); }
 .care-section ul { list-style: none; padding: 0; }
 .care-section ul li { margin-bottom: 12px; padding-left: 26px; position: relative; font-size: 16px; }
-.care-section ul li::before { content: "🐾"; position: absolute; left: 0; font-size: 14px; }
+.care-section ul li::before {
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: "\f1b0";
+    color: var(--green-main);
+    position: absolute;
+    left: 0;
+    font-size: 13px;
+}
 .highlight { font-weight: bold; color: #c0392b; }
 .sport-card { border-left: 6px solid var(--green-main); }
 .sport-card ul { list-style: none; padding: 0; margin: 0; }
 .sport-card ul li { margin-bottom: 14px; padding-left: 26px; position: relative; font-size: 16px; }
-.sport-card ul li::before { content: "✔"; position: absolute; left: 0; color: var(--green-main); font-weight: bold; }
+.sport-card ul li::before {
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: "\f00c";
+    position: absolute;
+    left: 0;
+    color: var(--green-main);
+    font-size: 13px;
+}
 .info-tag { font-weight: bold; color: var(--green-dark); }
-.sport-card>h2::before { content: "🎾"; margin-right: 8px; font-size: 24px; }
-.sport-card>h2 { border-left: none; padding-left: 0; }
+.sport-card > h2::before {
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: "\f70c";
+    color: var(--green-main);
+    margin-right: 10px;
+    font-size: 22px;
+}
+.sport-card > h2 { border-left: none; padding-left: 0; }
 
 /* =============================================
    7. Footer 頁尾
@@ -400,7 +442,7 @@ footer {
 footer p { color: #c8ddd2; letter-spacing: 1.2px; }
 
 /* =========================================================
-   🌟 8. 滑動網頁時的卡片動態浮現效果 (強制覆蓋)
+   8. 滑動網頁時的卡片動態浮現效果 (強制覆蓋)
    ========================================================= */
 .scroll-reveal-init {
     opacity: 0 !important;
@@ -416,7 +458,7 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
 }
 
 /* =========================================================
-   🌟 9. 超醒目「跳轉定位聚光燈」 (強制彈跳發光)
+   9. 超醒目「跳轉定位聚光燈」 (強制彈跳發光)
    ========================================================= */
 @keyframes elegantSpotlight {
     0% { box-shadow: 0 0 0 0 rgba(36, 182, 87, 0.8); transform: scale(1); }
@@ -434,7 +476,9 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
 }
 
 .spotlight-focus-card::after {
-    content: "📍 知識定位點";
+    font-family: "Font Awesome 5 Free", "Microsoft JhengHei", sans-serif;
+    font-weight: 900;
+    content: "\f3c5  知識定位點";
     position: absolute;
     top: -15px;
     right: 15px;
@@ -444,7 +488,6 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
     padding: 5px 12px;
     border-radius: 20px;
     box-shadow: 0 4px 10px rgba(230, 126, 34, 0.4);
-    font-weight: bold;
     z-index: 100;
     animation: fadeInTag 0.5s ease-out forwards;
 }
@@ -455,7 +498,7 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
 }
 
 /* =============================================
-   📱 10. RWD 響應式設計 (手機/平板 - 解除擁擠感)
+   10. RWD 響應式設計 (手機/平板 - 解除擁擠感)
    ============================================= */
 @media (max-width: 768px) {
     header {
@@ -463,9 +506,9 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
         padding: 20px 15px;
     }
     header h1 { font-size: 24px; }
-    
+
     .container {
-        padding: 0 12px !important; 
+        padding: 0 12px !important;
     }
 
     /* 關鍵：把外層的白底方塊變透明，消除壓迫感 */
@@ -481,9 +524,9 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
         background: white;
         padding: 12px 15px !important;
         border-radius: 12px !important;
-        border-left: 6px solid var(--green-main) !important;
-        border-bottom: none !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        border-left: none !important;
+        border-bottom: 2px solid var(--green-light) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
         font-size: 1.35rem !important;
         margin-bottom: 16px !important;
     }
@@ -508,9 +551,9 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
     }
 
     .warning-box, .item-card .interpret-box {
-        padding: 14px 16px !important; 
+        padding: 14px 16px !important;
         font-size: 14.5px !important;
-        margin: 16px -18px -22px -18px !important; 
+        margin: 16px -18px -22px -18px !important;
         border-radius: 0 0 16px 16px !important;
         border-left: none !important;
         border-top: 3px solid var(--accent-yellow) !important;
@@ -520,14 +563,14 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
         display: flex;
         flex-wrap: nowrap;
         overflow-x: auto;
-        justify-content: flex-start; 
-        padding: 12px 15px 16px 15px; 
+        justify-content: flex-start;
+        padding: 12px 15px 16px 15px;
         margin-bottom: 20px;
-        -webkit-overflow-scrolling: touch; 
+        -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
     }
-    
+
     nav::-webkit-scrollbar { height: 6px; }
     nav::-webkit-scrollbar-track { background: transparent; }
     nav::-webkit-scrollbar-thumb {
@@ -550,7 +593,7 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
     .behavior-box { grid-template-columns: 1fr; gap: 15px; }
     table { font-size: 14px; }
     th, td { padding: 8px 10px; }
-    
+
     footer {
         width: 100% !important;
         margin: 30px 0 0 0 !important;
