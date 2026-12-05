@@ -314,17 +314,18 @@ main {
 
     min-height: 80vh;
 
-    /* 控制中間(輪播/九宮格)和右邊(側欄)的比例 */
+    /* 控制中間(輪播/九宮格/新聞/討論區)和右邊(側欄)的比例 */
     display: grid;
     grid-template-columns: 1fr 300px;
     /* 右側固定 300px，中間彈性伸縮 */
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
     gap: 30px;
 
     grid-template-areas:
         "carousel  sidebar"
         "icon-grid sidebar"
-        "news      sidebar";
+        "news      sidebar"
+        "forum     sidebar";
 }
 
 /* ========================================
@@ -954,7 +955,7 @@ body {
     margin: 0 !important;
     font-size: 16px !important;
     color: #2b4a3b !important;
-    white-space: nowrap !important; /* 確保「💡 每日汪星人小知識」永遠維持單行 */
+    white-space: nowrap !important; /* 確保「每日汪星人小知識」永遠維持單行 */
     width: 100% !important;
 }
 
@@ -1372,18 +1373,18 @@ body {
 }
 
 /* =========================================================
-   20. 首頁下方：毛孩交流討論區精選預覽 
+   20. 首頁下方：毛孩交流討論區精選預覽（與熱門探索／相關新聞寬度一致）
    ========================================================= */
 .home-forum-preview {
-    grid-column: 1 / -1;
+    grid-area: forum;
     width: 100%;
     background: #ffffff;
-    border-radius: 18px;
-    padding: 24px 26px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     border: 1px solid #e3ece6;
     box-sizing: border-box;
-    margin-top: 8px;
+    margin-top: 0;
 }
 
 .forum-preview-header {
@@ -1915,14 +1916,73 @@ body {
     border-top: 1px dashed #c8e6d4;
 }
 
+.ai-preview-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+}
+
+.ai-cancel-btn {
+    width: 100%;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #fff5f5;
+    color: #dc2626;
+    transition: all 0.2s ease;
+}
+
+.ai-cancel-btn:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.ai-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
 .ai-results-title {
     font-size: 13px;
     font-weight: 700;
     color: #2b4a3b;
-    margin-bottom: 8px;
+    margin-bottom: 0;
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.ai-reset-mini-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #64748b;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.ai-reset-mini-btn:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+    background: #fff5f5;
 }
 
 .ai-predictions-list {
