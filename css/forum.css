@@ -3,23 +3,31 @@
 /* =========================================================
    毛孩交流討論區專屬樣式 (css/forum.css)
    ========================================================= */
-.forum-page-body {
+body.forum-page-body {
     background-color: #f6f8f5;
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
+    margin: 0 !important;
+    padding: 0 !important;
+    padding-top: 0 !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
 }
 
-/* 1. 頂部 Header */
-.forum-top-header {
-    background: linear-gradient(135deg, #2d7a4f 0%, #24b657 100%);
+/* 1. 頂部 Header：完全貼齊頂端，不受 common.css / home.css 干擾 */
+header.forum-top-header {
+    background: linear-gradient(135deg, #2d7a4f 0%, #24b657 100%) !important;
     color: #ffffff;
-    padding: 16px 24px;
-    margin: 0;
-    border-radius: 0;
+    padding: 16px 24px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    border-radius: 0 !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
     text-align: left;
-    animation: none;
+    position: relative;
+    box-sizing: border-box;
+    animation: none !important;
 }
 
 .forum-header-inner {
@@ -60,15 +68,18 @@
 }
 
 .forum-brand-title h1 {
-    font-size: 24px;
+    font-size: 23px;
     margin: 0;
     letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .forum-brand-title p {
     font-size: 13px;
-    margin: 2px 0 0;
-    opacity: 0.9;
+    margin: 3px 0 0;
+    opacity: 0.92;
 }
 
 .forum-header-actions {
@@ -115,16 +126,18 @@
     color: #2d7a4f;
 }
 
-/* 2. 專屬控制列 (獨立搜尋 + 分類 + 排序) */
+/* 2. 專屬控制列：直接緊貼於 Header 下方，滑動時吸頂 */
 .forum-control-bar {
     position: sticky;
     top: 0;
     z-index: 900;
-    background: rgba(255, 255, 255, 0.96);
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.97) !important;
     backdrop-filter: blur(10px);
     border-bottom: 1px solid #e3ece6;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-    padding: 14px 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05) !important;
+    padding: 14px 20px !important;
     margin: 0 0 24px 0 !important;
     border-radius: 0 !important;
 }
@@ -285,6 +298,9 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     transition: all 0.2s ease;
 }
 
@@ -300,6 +316,17 @@
     box-shadow: 0 3px 8px rgba(36, 182, 87, 0.25);
 }
 
+.cat-pill.active i {
+    color: #ffffff !important;
+}
+
+/* 各分類向量圖示專屬配色 */
+.cat-ic-share { color: #10b981; }
+.cat-ic-ask { color: #f59e0b; }
+.cat-ic-chat { color: #0ea5e9; }
+.cat-ic-help { color: #ef4444; }
+
+/* 自訂排序下拉選單 (支援 Font Awesome 統一向量圖示) */
 .forum-sort-box {
     display: flex;
     align-items: center;
@@ -308,22 +335,115 @@
     color: #4b5563;
 }
 
-.forum-sort-box select {
-    padding: 6px 12px;
+.sort-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.custom-sort-dropdown {
+    position: relative;
+}
+
+.custom-sort-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 190px;
+    padding: 7px 14px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
     font-size: 14px;
+    font-weight: 600;
     color: #1f2937;
     cursor: pointer;
-    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* 3. 主容器 */
-.forum-main-container {
-    max-width: 920px;
-    margin: 0 auto 60px;
-    padding: 0 16px;
+.custom-sort-trigger:hover,
+.custom-sort-dropdown.open .custom-sort-trigger {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.custom-sort-trigger #forumSortCurrentText {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sort-chevron {
+    font-size: 12px;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+
+.custom-sort-dropdown.open .sort-chevron {
+    transform: rotate(180deg);
+}
+
+.custom-sort-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 245px;
+    background: #ffffff;
+    border: 1px solid #d1e3d8;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.15);
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    z-index: 1200;
+}
+
+.custom-sort-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.custom-sort-option i {
+    width: 16px;
+    text-align: center;
+}
+
+.custom-sort-option:hover {
+    background: #f0f9ff;
+    color: #0369a1;
+}
+
+.custom-sort-option.active {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+}
+
+.sort-ic-date { color: #0284c7; }
+.sort-ic-like { color: #e11d48; }
+.sort-ic-comment { color: #10b981; }
+
+/* 3. 主容器：覆蓋 home.css 的 main 270px 位移與雙欄 grid，恢復滿版置中 */
+main.forum-main-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: 920px !important;
+    margin: 0 auto 48px auto !important;
+    padding: 0 16px !important;
+    min-height: auto !important;
+    flex: 1 0 auto !important;
+    box-sizing: border-box !important;
 }
 
 .forum-feed-section,
@@ -413,6 +533,9 @@
     padding: 3px 10px;
     border-radius: 999px;
     color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .cat-badge.cat-分享 { background: #10b981; }
@@ -424,7 +547,13 @@
     font-weight: 700;
     color: #1e293b;
     font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
+
+.author-name .fa-paw { color: #2d7a4f; }
+.author-name .fa-seedling { color: #10b981; }
 
 .post-time {
     font-size: 12.5px;
@@ -616,6 +745,9 @@
     font-size: 12.5px;
     color: #475569;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
 .comment-submit-btn {
@@ -666,7 +798,13 @@
     font-weight: 700;
     font-size: 14px;
     color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
+
+.comment-author .fa-paw { color: #2d7a4f; }
+.comment-author .fa-seedling { color: #10b981; }
 
 .comment-content {
     font-size: 14.5px;
@@ -742,6 +880,9 @@
     padding: 0;
     color: #1e3a2f;
     font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .activity-close-btn {
@@ -773,6 +914,9 @@
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .act-tab.active {
@@ -787,7 +931,7 @@
     padding: 1px 7px;
     border-radius: 999px;
     font-size: 11.5px;
-    margin-left: 4px;
+    margin-left: 2px;
 }
 
 .activity-item-card {
@@ -845,6 +989,10 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     transition: all 0.18s ease;
 }
 
@@ -939,9 +1087,34 @@
     cursor: pointer;
 }
 
+/* 9. Footer：乾淨直接顯示，移除透明分隔線並自然貼底 */
+.forum-page-body #site-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: auto 0 0 0 !important;
+    padding: 18px 20px !important;
+    background-color: #3b5c46 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.forum-page-body #site-footer .footer-bottom {
+    margin: 0 !important;
+    padding: 0 !important;
+    border-top: none !important;
+    text-align: center;
+    font-size: 14.5px;
+    color: #d1e0d7;
+}
+
+.forum-page-body #site-footer p {
+    margin: 0 !important;
+    color: #d1e0d7;
+}
+
 /* =========================================================
-   🌟 9. 討論區專屬「雷達波紋 ＋ 琥珀掃光」定位動畫
-   (與百科頁面的「綠色放大彈跳＋橘色圖章」有明確視覺區分！)
+   10. 討論區專屬「雷達波紋 ＋ 琥珀掃光」定位動畫
    ========================================================= */
 @keyframes forumRadarRipple {
     0% {
@@ -985,7 +1158,6 @@
     z-index: 30;
 }
 
-/* 斜角玻璃高光掃描光束 */
 .forum-search-spotlight::before {
     content: "";
     position: absolute;
@@ -999,9 +1171,8 @@
     z-index: 2;
 }
 
-/* 右上角討論區專屬青藍定位徽章 (動畫後自動優雅淡出) */
 .forum-search-spotlight::after {
-    content: "💬 討論區定位焦點";
+    content: "討論區定位焦點";
     position: absolute;
     top: 10px;
     right: 12px;
@@ -1018,11 +1189,15 @@
 }
 
 /* =========================================================
-   10. 手機版 RWD 響應式調整
+   11. 手機版 RWD 響應式調整 (覆蓋 home.css 的 112px padding-top)
    ========================================================= */
 @media (max-width: 768px) {
-    .forum-top-header {
-        padding: 14px 14px;
+    body.forum-page-body {
+        padding-top: 0 !important;
+    }
+
+    header.forum-top-header {
+        padding: 14px 14px !important;
     }
 
     .forum-brand-title h1 {
@@ -1039,12 +1214,17 @@
     }
 
     .forum-control-bar {
-        padding: 12px 12px;
+        padding: 12px 12px !important;
     }
 
     .forum-search-submit {
         padding: 8px 12px;
         font-size: 13px;
+    }
+
+    .custom-sort-menu {
+        left: 0;
+        right: auto;
     }
 
     .post-card {
@@ -1055,10 +1235,7 @@
         font-size: 18px;
     }
 
-    .comment-item.is-reply {
-        margin-left: 14px;
-    }
-
+    .comment-item.is-reply,
     .reply-form-box {
         margin-left: 14px;
     }
