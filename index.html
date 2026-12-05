@@ -138,13 +138,22 @@
     </nav>
 
     <main>
-        <!-- 1. 黃金視覺焦點：橫幅輪播圖 -->
+        <!-- 1. 黃金視覺焦點：橫幅輪播圖（支援原文超連結新分頁 ＋ 手機觸控防誤觸） -->
         <section id="carousel-banner" class="reveal-card">
             <div class="carousel-container">
                 <div class="carousel-track" id="carousel-track">
-                    <img src="images/banner-1.jpg" alt="橫幅輪播1" class="carousel-slide" draggable="false">
-                    <img src="images/banner-2.jpg" alt="橫幅輪播2" class="carousel-slide" draggable="false">
-                    <img src="images/banner-3.jpg" alt="橫幅輪播3" class="carousel-slide" draggable="false">
+                    <a href="https://news.immigration.gov.tw/NewsSection/Detail/aaa0d31d-e219-4213-946f-e55a28217a9e?category=9&lang=en" target="_blank" rel="noopener noreferrer" class="carousel-slide-link" draggable="false" aria-label="前往橫幅 1 原文連結">
+                        <img src="images/banner-1.jpg" alt="橫幅輪播1" class="carousel-slide" draggable="false">
+                        <span class="carousel-link-hint"><i class="fas fa-external-link-alt"></i> 查看來源</span>
+                    </a>
+                    <a href="https://www.cathay-ins.com.tw/c-insurance/personal/knowledge-blog/pet-keep-a-dog" target="_blank" rel="noopener noreferrer" class="carousel-slide-link" draggable="false" aria-label="前往橫幅 2 原文連結">
+                        <img src="images/banner-2.jpg" alt="橫幅輪播2" class="carousel-slide" draggable="false">
+                        <span class="carousel-link-hint"><i class="fas fa-external-link-alt"></i> 查看來源</span>
+                    </a>
+                    <a href="https://www.herzpet.com/zh-TW/blogs/pet-knowledge/new-dog-owner-guide-5-checkpoints-4-essential-tips" target="_blank" rel="noopener noreferrer" class="carousel-slide-link" draggable="false" aria-label="前往橫幅 3 原文連結">
+                        <img src="images/banner-3.jpg" alt="橫幅輪播3" class="carousel-slide" draggable="false">
+                        <span class="carousel-link-hint"><i class="fas fa-external-link-alt"></i> 查看來源</span>
+                    </a>
                 </div>
                 <button id="prev-btn" class="carousel-btn prev" type="button" aria-label="上一張">
                     <i class="fas fa-chevron-left"></i>
@@ -408,7 +417,7 @@
                     <label>你的專屬暱稱：</label>
                     <div class="nickname-box">
                         <input type="text" id="profileNickname" class="modal-input" value="毛孩好朋友">
-                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱"><i class="fas fa-dice"></i></button>
+                        <button id="randomNameBtn" class="modal-btn secondary-btn" type="button" title="根據毛孩品種隨機產生暱稱"><i class="fas fa-dice ic-green"></i></button>
                     </div>
                 </div>
 
@@ -426,7 +435,7 @@
 
                 <div id="petSelectorArea" class="pet-selector-area">
                     <div id="petList"></div>
-                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button"><i class="fas fa-plus"></i> 新增其他品種</button>
+                    <button id="addPetBtn" class="modal-btn dashed-btn" type="button"><i class="fas fa-plus ic-green"></i> 新增其他品種</button>
                 </div>
 
                 <button id="finishProfileBtn" class="modal-btn primary-btn" type="button" style="margin-top: 20px;">完成設定，開始探索！</button>
