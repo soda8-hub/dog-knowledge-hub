@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <select class="pet-breed modal-input" style="flex: 2; margin-bottom: 0;">${breedOptionsHTML}</select>
             <input type="text" class="other-breed-input modal-input" style="display:none; flex: 1.5; margin-bottom: 0;" placeholder="請輸入品種">
             <input type="number" class="pet-count modal-input" value="${defaultCount}" min="1" max="10" title="數量" style="flex: 1; margin-bottom: 0;">
-            <button class="remove-pet-btn" title="移除" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #d9534f;">🗑️</button>
+            <button class="remove-pet-btn" type="button" title="移除" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #d9534f;"><i class="fas fa-trash-alt"></i></button>
         `;
 
         const select = row.querySelector('.pet-breed');
