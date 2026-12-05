@@ -179,6 +179,7 @@ header.forum-top-header {
 
 #forumSearchInput {
     flex: 1;
+    min-width: 0;
     border: none;
     background: transparent;
     font-size: 15px;
@@ -205,6 +206,8 @@ header.forum-top-header {
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: background 0.2s ease;
 }
 
@@ -326,7 +329,7 @@ header.forum-top-header {
 .cat-ic-chat { color: #0ea5e9; }
 .cat-ic-help { color: #ef4444; }
 
-/* 自訂排序下拉選單 (支援 Font Awesome 統一向量圖示) */
+/* 統一自訂下拉選單 (支援 Font Awesome 統一向量圖示) */
 .forum-sort-box {
     display: flex;
     align-items: center;
@@ -370,15 +373,31 @@ header.forum-top-header {
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
 }
 
+.custom-sort-trigger .dropdown-current-text,
 .custom-sort-trigger #forumSortCurrentText {
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    white-space: nowrap;
+}
+
+.custom-sort-dropdown.is-compact .custom-sort-trigger {
+    min-width: 142px;
+}
+
+.custom-sort-dropdown.is-compact .custom-sort-menu {
+    min-width: 168px;
+}
+
+.custom-sort-menu.menu-align-left {
+    left: 0;
+    right: auto;
 }
 
 .sort-chevron {
     font-size: 12px;
     color: #64748b;
+    flex-shrink: 0;
     transition: transform 0.2s ease;
 }
 
@@ -1192,7 +1211,7 @@ main.forum-main-container {
 }
 
 /* =========================================================
-   11. 手機版 RWD 響應式調整 (覆蓋 home.css 的 112px padding-top)
+   11. 手機版 RWD 基礎調整 (覆蓋 home.css 的 112px padding-top)
    ========================================================= */
 @media (max-width: 768px) {
     body.forum-page-body {
@@ -1216,18 +1235,16 @@ main.forum-main-container {
         justify-content: space-between;
     }
 
-    .forum-control-bar {
-        padding: 12px 12px !important;
-    }
-
-    .forum-search-submit {
-        padding: 8px 12px;
-        font-size: 13px;
-    }
-
-    .custom-sort-menu {
+    #forumDateDropdown .custom-sort-menu,
+    #activitySortDropdown .custom-sort-menu {
         left: 0;
         right: auto;
+    }
+
+    #forumSortDropdown .custom-sort-menu,
+    #activityDateDropdown .custom-sort-menu {
+        right: 0;
+        left: auto;
     }
 
     .post-card {
@@ -1384,7 +1401,7 @@ main.forum-main-container {
 }
 
 /* =========================================================
-   13. 討論區日期篩選 & 個人足跡專屬搜尋／排序／日期篩選樣式
+   13. 討論區日期篩選、個人足跡工具列 & 窄螢幕下滑自動精簡吸頂列
    ========================================================= */
 .forum-right-controls {
     display: flex;
@@ -1577,22 +1594,223 @@ main.forum-main-container {
     color: #e11d48;
 }
 
-@media (max-width: 768px) {
-    .forum-right-controls {
-        width: 100%;
-        justify-content: space-between;
+/* 窄螢幕 / 手機下滑精簡吸頂切換按鈕 (由 js/forum.js 自動建立，桌機寬螢幕隱藏) */
+.forum-filter-toggle-btn {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-left: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.forum-filter-toggle-btn:hover,
+.forum-filter-toggle-btn.active {
+    border-color: #24b657;
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.forum-filter-toggle-btn .filter-active-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+    display: none;
+}
+
+.forum-filter-toggle-btn.has-filter .filter-active-dot {
+    display: inline-block;
+}
+
+/* 窄螢幕與手機 (<= 960px)：下滑時自動收合篩選列，將固定條高度壓縮為單行搜尋列 */
+@media (max-width: 960px) {
+    .forum-control-bar {
+        transition: padding 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .activity-filters-row {
+    .forum-control-bar.is-compact-sticky {
+        padding: 8px 14px !important;
+        margin-bottom: 14px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    .forum-control-bar.is-compact-sticky .forum-control-inner {
+        gap: 8px;
+    }
+
+    .forum-control-bar.is-compact-sticky .forum-search-box {
+        padding: 2px 5px 2px 11px;
+        border-radius: 12px;
+    }
+
+    .forum-control-bar.is-compact-sticky #forumSearchInput {
+        padding: 6px 4px;
+        font-size: 14px;
+    }
+
+    .forum-control-bar.is-compact-sticky .forum-search-submit {
+        padding: 6px 11px;
+        font-size: 13px;
+    }
+
+    .forum-control-bar.is-compact-sticky .forum-filter-toggle-btn {
+        display: inline-flex;
+    }
+
+    .forum-control-bar.is-compact-sticky:not(.is-filter-expanded) .forum-filter-sort-row,
+    .forum-control-bar.is-compact-sticky:not(.is-filter-expanded) #forumCustomDateRow {
+        display: none !important;
+    }
+}
+
+/* 手機與窄視窗 (<= 768px)：與電腦縮小版完全一致（分類單行 + 日期左、排序右單行並排） */
+@media (max-width: 768px) {
+    .forum-control-bar {
+        padding: 10px 12px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .forum-control-inner {
+        gap: 8px;
+    }
+
+    .forum-search-box {
+        padding: 3px 5px 3px 11px;
+    }
+
+    #forumSearchInput {
+        font-size: 14px;
+        padding: 6px 4px;
+    }
+
+    .forum-filter-sort-row {
         flex-direction: column;
         align-items: stretch;
+        gap: 8px;
+    }
+
+    /* 5 個話題分類強制單行橫向排列，不再掉到第二行佔高度 */
+    .forum-category-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        width: 100%;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .forum-category-pills::-webkit-scrollbar {
+        display: none;
+    }
+
+    .cat-pill {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 5px 10px;
+        font-size: 12.5px;
+        gap: 4px;
+    }
+
+    /* 日期（左）與排序（右）與電腦縮小版維持相同順序且固定單行並排 */
+    .forum-right-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+        gap: 8px;
+        width: 100%;
+        align-items: center;
+    }
+
+    .forum-date-filter-box,
+    .forum-sort-box {
+        width: 100%;
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .forum-right-controls .custom-sort-dropdown,
+    .forum-right-controls .custom-sort-dropdown.is-compact {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .forum-right-controls .custom-sort-trigger,
+    .forum-right-controls .custom-sort-dropdown.is-compact .custom-sort-trigger {
+        width: 100%;
+        min-width: 0;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        gap: 5px;
+    }
+
+    .forum-right-controls .dropdown-current-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+
+    /* 個人足跡內的排序與日期亦維持左右並排單行 */
+    .activity-filters-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
     }
 
     .activity-filter-item {
-        justify-content: space-between;
+        width: 100%;
+        min-width: 0;
+        gap: 4px;
     }
 
-    .activity-filter-item .forum-mini-select {
+    .activity-filter-item .custom-sort-dropdown,
+    .activity-filter-item .custom-sort-dropdown.is-compact {
         flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .activity-filter-item .custom-sort-trigger,
+    .activity-filter-item .custom-sort-dropdown.is-compact .custom-sort-trigger {
+        width: 100%;
+        min-width: 0;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        gap: 5px;
+    }
+}
+
+/* 手機窄螢幕 (<= 600px)：隱藏下拉選單前冗餘文字標籤（按鈕內已含日期／排序圖示與文字） */
+@media (max-width: 600px) {
+    .forum-right-controls .sort-label,
+    .activity-filter-item .sort-label {
+        display: none;
+    }
+
+    .forum-search-submit {
+        padding: 6px 10px;
+        font-size: 12.5px;
+    }
+
+    .forum-filter-toggle-btn {
+        padding: 6px 9px;
+        font-size: 12.5px;
+    }
+
+    .forum-filter-toggle-btn .toggle-btn-text {
+        display: none;
     }
 }
