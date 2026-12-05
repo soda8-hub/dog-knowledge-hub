@@ -2093,3 +2093,336 @@ body {
     .daily-fact-card     { order: 5 !important; }
     .news-container      { order: 6 !important; }
 }
+
+/* =========================================================
+   22. 首頁輪播圖超連結樣式、統一毛孩品種自訂下拉選單 & 註銷密碼確認框 (首頁/討論區共用)
+   ========================================================= */
+.carousel-slide-link {
+    min-width: 100%;
+    flex-shrink: 0;
+    display: block;
+    position: relative;
+    cursor: pointer;
+    text-decoration: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.carousel-slide-link .carousel-slide {
+    width: 100%;
+    min-width: 100%;
+    display: block;
+}
+
+.carousel-link-hint {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: rgba(20, 42, 30, 0.72);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0.88;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.carousel-slide-link:hover .carousel-link-hint {
+    opacity: 1;
+    background: rgba(36, 182, 87, 0.92);
+    transform: translateY(-2px);
+}
+
+@media screen and (max-width: 768px) {
+    .carousel-link-hint {
+        right: 10px;
+        bottom: 34px;
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+}
+
+/* 個人檔案：與討論區一致的圓角圖示自訂品種下拉選單 */
+.pet-row {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px !important;
+    align-items: stretch !important;
+    margin-bottom: 10px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px dashed #dcebe2 !important;
+}
+
+.pet-row:last-child {
+    margin-bottom: 12px !important;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+}
+
+.pet-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.pet-breed-dropdown {
+    position: relative;
+    flex: 2.2;
+    min-width: 0;
+}
+
+.pet-breed-trigger {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+.pet-breed-trigger:hover,
+.pet-breed-dropdown.open .pet-breed-trigger {
+    border-color: #24b657;
+    box-shadow: 0 0 0 3px rgba(36, 182, 87, 0.14);
+}
+
+.pet-breed-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.pet-breed-chevron {
+    font-size: 12px;
+    color: #64748b;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.pet-breed-dropdown.open .pet-breed-chevron {
+    transform: rotate(180deg);
+}
+
+.pet-breed-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 195px;
+    max-height: 230px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #d1e3d8;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    z-index: 1200;
+}
+
+.pet-breed-group-label {
+    padding: 6px 10px 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    user-select: none;
+}
+
+.pet-breed-group-label:not(:first-child) {
+    margin-top: 4px;
+    border-top: 1px dashed #e2ece5;
+    padding-top: 8px;
+}
+
+.pet-breed-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.pet-breed-option i {
+    width: 16px;
+    text-align: center;
+}
+
+.pet-breed-option:hover {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.pet-breed-option.active {
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 700;
+}
+
+.breed-ic-large  { color: #2d7a4f; }
+.breed-ic-medium { color: #d97706; }
+.breed-ic-small  { color: #0284c7; }
+.breed-ic-other  { color: #64748b; }
+
+.pet-row-main .pet-count {
+    width: 68px;
+    flex: 0 0 68px !important;
+    margin-bottom: 0 !important;
+    padding: 9px 10px !important;
+    text-align: center;
+}
+
+.pet-row-main .remove-pet-btn {
+    background: #fff5f5;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    width: 36px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: #dc2626;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.pet-row-main .remove-pet-btn:hover {
+    background: #fee2e2;
+}
+
+.pet-row .other-breed-input {
+    width: 100%;
+    margin: 0 !important;
+    padding: 9px 12px !important;
+    font-size: 14px;
+    border-color: #24b657;
+    background: #f9fdfa;
+}
+
+/* 危險操作：註銷帳號密碼二次確認框 */
+.delete-confirm-box {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fff5f5;
+    border: 1.5px solid #fecaca;
+    text-align: left;
+}
+
+.delete-confirm-warn {
+    margin: 0 0 10px 0;
+    font-size: 12.5px;
+    color: #991b1b;
+    line-height: 1.55;
+}
+
+.delete-confirm-warn i {
+    color: #dc2626;
+    margin-right: 4px;
+}
+
+.delete-pwd-wrap {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.delete-pwd-input {
+    margin-bottom: 0 !important;
+    padding: 10px 38px 10px 12px !important;
+    font-size: 14px !important;
+    border-color: #fca5a5 !important;
+    background: #ffffff !important;
+}
+
+.delete-pwd-input:focus {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+}
+
+.delete-pwd-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.delete-pwd-eye:hover {
+    color: #475569;
+}
+
+.delete-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+}
+
+.delete-cancel-btn,
+.delete-execute-btn {
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.delete-cancel-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}
+
+.delete-cancel-btn:hover {
+    background: #f1f5f9;
+}
+
+.delete-execute-btn {
+    background: #dc2626;
+    border: none;
+    color: #ffffff;
+}
+
+.delete-execute-btn:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.delete-execute-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
