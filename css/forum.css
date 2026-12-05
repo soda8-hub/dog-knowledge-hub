@@ -1143,10 +1143,10 @@ main.forum-main-container {
 }
 
 @keyframes forumFocusBadgeSlide {
-    0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
-    15% { opacity: 1; transform: translateY(0) scale(1); }
-    85% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    0% { opacity: 0; transform: translate(-50%, -8px) scale(0.92); }
+    15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); }
 }
 
 .forum-search-spotlight {
@@ -1172,18 +1172,21 @@ main.forum-main-container {
 }
 
 .forum-search-spotlight::after {
-    content: "討論區定位焦點";
+    font-family: "Font Awesome 5 Free", "Microsoft JhengHei", sans-serif;
+    font-weight: 900;
+    content: "\f140  討論焦點";
     position: absolute;
     top: 10px;
-    right: 12px;
+    left: 50%;
+    transform: translateX(-50%);
     background: linear-gradient(135deg, #0284c7, #0ea5e9);
     color: #ffffff;
     font-size: 12px;
-    font-weight: bold;
-    padding: 4px 12px;
+    padding: 4px 14px;
     border-radius: 999px;
     box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
     pointer-events: none;
+    white-space: nowrap;
     z-index: 10;
     animation: forumFocusBadgeSlide 3.4s ease forwards;
 }
@@ -1243,4 +1246,139 @@ main.forum-main-container {
     .post-category-selector {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* =========================================================
+   12. 完全匿名發文、友善公約提示與留言影片支援樣式
+   ========================================================= */
+.author-name .fa-user-secret {
+    color: #64748b;
+}
+
+.anonymous-option-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+}
+
+.anonymous-toggle-label {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 0 !important;
+    font-weight: normal !important;
+}
+
+.anonymous-toggle-label input[type="checkbox"] {
+    margin-top: 3px;
+    width: 17px;
+    height: 17px;
+    accent-color: #2d7a4f;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.anonymous-toggle-text {
+    font-size: 13.5px;
+    color: #1e293b;
+    line-height: 1.5;
+}
+
+.anonymous-toggle-text i {
+    color: #475569;
+    margin-right: 4px;
+}
+
+.anonymous-toggle-text small {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.community-guideline-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f0f9f4;
+    border: 1px solid #cce7d6;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 12.5px;
+    color: #2b4a3b;
+    line-height: 1.55;
+    margin-bottom: 10px;
+}
+
+.community-guideline-box i {
+    color: #24b657;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.comment-guideline-hint {
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.comment-guideline-hint i {
+    color: #24b657;
+}
+
+.comment-media-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.comment-video-toggle-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.comment-video-toggle-btn:hover,
+.comment-video-toggle-btn.active {
+    border-color: #0284c7;
+    color: #0284c7;
+    background: #f0f9ff;
+}
+
+.comment-video-input-row {
+    margin-top: 2px;
+}
+
+.comment-video-input {
+    width: 100%;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    outline: none;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.comment-video-input:focus {
+    border-color: #0284c7;
+}
+
+.comment-video-wrap {
+    max-width: 480px;
+    margin: 6px 0 8px;
 }
