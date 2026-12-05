@@ -76,42 +76,66 @@
                     </button>
                 </div>
 
-                <!-- 自訂排序選單：每個排序項目皆含高低兩者選項 + Font Awesome 圖示 -->
-                <div class="forum-sort-box">
-                    <span class="sort-label"><i class="fas fa-sort-amount-down"></i> 排序：</span>
-                    <div class="custom-sort-dropdown" id="forumSortDropdown">
-                        <button type="button" id="forumSortTrigger" class="custom-sort-trigger" aria-haspopup="listbox" aria-expanded="false">
-                            <span id="forumSortCurrentText"><i class="fas fa-clock"></i> 日期：最新優先</span>
-                            <i class="fas fa-chevron-down sort-chevron"></i>
-                        </button>
-                        <ul id="forumSortMenu" class="custom-sort-menu" role="listbox" style="display: none;">
-                            <li class="custom-sort-option active" role="option" data-sort="newest">
-                                <i class="fas fa-clock sort-ic-date"></i>
-                                <span>日期：最新優先（新 → 舊）</span>
-                            </li>
-                            <li class="custom-sort-option" role="option" data-sort="oldest">
-                                <i class="fas fa-history sort-ic-date"></i>
-                                <span>日期：最舊優先（舊 → 新）</span>
-                            </li>
-                            <li class="custom-sort-option" role="option" data-sort="likes_desc">
-                                <i class="fas fa-heart sort-ic-like"></i>
-                                <span>按讚人數：最多優先（高 → 低）</span>
-                            </li>
-                            <li class="custom-sort-option" role="option" data-sort="likes_asc">
-                                <i class="far fa-heart sort-ic-like"></i>
-                                <span>按讚人數：最少優先（低 → 高）</span>
-                            </li>
-                            <li class="custom-sort-option" role="option" data-sort="comments_desc">
-                                <i class="fas fa-comments sort-ic-comment"></i>
-                                <span>留言數量：最多優先（高 → 低）</span>
-                            </li>
-                            <li class="custom-sort-option" role="option" data-sort="comments_asc">
-                                <i class="far fa-comments sort-ic-comment"></i>
-                                <span>留言數量：最少優先（低 → 高）</span>
-                            </li>
-                        </ul>
+                <!-- 日期篩選 + 自訂排序選單 -->
+                <div class="forum-right-controls">
+                    <div class="forum-date-filter-box">
+                        <label for="forumDatePreset" class="sort-label"><i class="far fa-calendar-alt"></i> 日期：</label>
+                        <select id="forumDatePreset" class="forum-mini-select">
+                            <option value="all">全部時間</option>
+                            <option value="today">今天</option>
+                            <option value="7d">近 7 天</option>
+                            <option value="30d">近 30 天</option>
+                            <option value="custom">指定日期</option>
+                        </select>
+                    </div>
+
+                    <div class="forum-sort-box">
+                        <span class="sort-label"><i class="fas fa-sort-amount-down"></i> 排序：</span>
+                        <div class="custom-sort-dropdown" id="forumSortDropdown">
+                            <button type="button" id="forumSortTrigger" class="custom-sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                <span id="forumSortCurrentText"><i class="fas fa-clock"></i> 日期：最新優先</span>
+                                <i class="fas fa-chevron-down sort-chevron"></i>
+                            </button>
+                            <ul id="forumSortMenu" class="custom-sort-menu" role="listbox" style="display: none;">
+                                <li class="custom-sort-option active" role="option" data-sort="newest">
+                                    <i class="fas fa-clock sort-ic-date"></i>
+                                    <span>日期：最新優先（新 → 舊）</span>
+                                </li>
+                                <li class="custom-sort-option" role="option" data-sort="oldest">
+                                    <i class="fas fa-history sort-ic-date"></i>
+                                    <span>日期：最舊優先（舊 → 新）</span>
+                                </li>
+                                <li class="custom-sort-option" role="option" data-sort="likes_desc">
+                                    <i class="fas fa-heart sort-ic-like"></i>
+                                    <span>按讚人數：最多優先（高 → 低）</span>
+                                </li>
+                                <li class="custom-sort-option" role="option" data-sort="likes_asc">
+                                    <i class="far fa-heart sort-ic-like"></i>
+                                    <span>按讚人數：最少優先（低 → 高）</span>
+                                </li>
+                                <li class="custom-sort-option" role="option" data-sort="comments_desc">
+                                    <i class="fas fa-comments sort-ic-comment"></i>
+                                    <span>留言數量：最多優先（高 → 低）</span>
+                                </li>
+                                <li class="custom-sort-option" role="option" data-sort="comments_asc">
+                                    <i class="far fa-comments sort-ic-comment"></i>
+                                    <span>留言數量：最少優先（低 → 高）</span>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- 討論區自訂日期區間列 (選擇「指定日期」時展開) -->
+            <div id="forumCustomDateRow" class="custom-date-row" style="display: none;">
+                <span class="custom-date-label"><i class="far fa-calendar-check"></i> 日期區間：</span>
+                <input type="date" id="forumDateFrom" class="date-input" aria-label="開始日期">
+                <span class="date-sep">至</span>
+                <input type="date" id="forumDateTo" class="date-input" aria-label="結束日期">
+                <button type="button" id="forumDateClearBtn" class="mini-reset-btn">
+                    <i class="fas fa-undo"></i> 重置日期
+                </button>
             </div>
         </div>
     </section>
@@ -141,6 +165,54 @@
                     <i class="fas fa-bookmark"></i> 我的珍藏 <span class="tab-count" id="cntMyBookmarks">0</span>
                 </button>
             </div>
+            <!-- 足跡專屬查詢、排序與日期篩選工具列 (獨立於主討論區搜尋欄) -->
+            <div class="activity-toolbar">
+                <div class="activity-search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="activitySearchInput" placeholder="在此分頁搜尋標題、內容或關鍵字..." autocomplete="off">
+                    <button type="button" id="activitySearchClear" class="activity-search-clear" style="display: none;" title="清除搜尋">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="activity-filters-row">
+                    <div class="activity-filter-item">
+                        <label for="activitySortSelect"><i class="fas fa-sort"></i> 排序：</label>
+                        <select id="activitySortSelect" class="forum-mini-select">
+                            <option value="newest">日期：最新優先（新 → 舊）</option>
+                            <option value="oldest">日期：最舊優先（舊 → 新）</option>
+                            <option value="likes_desc">按讚數：最多優先（高 → 低）</option>
+                            <option value="likes_asc">按讚數：最少優先（低 → 高）</option>
+                        </select>
+                    </div>
+
+                    <div class="activity-filter-item">
+                        <label for="activityDatePreset"><i class="far fa-calendar-alt"></i> 日期：</label>
+                        <select id="activityDatePreset" class="forum-mini-select">
+                            <option value="all">全部時間</option>
+                            <option value="today">今天</option>
+                            <option value="7d">近 7 天</option>
+                            <option value="30d">近 30 天</option>
+                            <option value="custom">指定日期</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="activityCustomDateRow" class="custom-date-row" style="display: none;">
+                    <span class="custom-date-label"><i class="far fa-calendar-check"></i> 指定區間：</span>
+                    <input type="date" id="activityDateFrom" class="date-input" aria-label="足跡開始日期">
+                    <span class="date-sep">至</span>
+                    <input type="date" id="activityDateTo" class="date-input" aria-label="足跡結束日期">
+                </div>
+
+                <div class="activity-summary-row">
+                    <span id="activityFilterSummary">顯示全部紀錄</span>
+                    <button type="button" id="activityResetFilterBtn" class="mini-reset-btn" style="display: none;">
+                        <i class="fas fa-undo"></i> 重置篩選
+                    </button>
+                </div>
+            </div>
+
             <div id="activityContentList" class="activity-content-list"></div>
         </section>
 
