@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortPills = document.querySelectorAll('#previewSortPills .preview-pill');
     if (!grid) return;
 
-    // 沿用 js/auth.js 建立好的 supabaseClient
     const db = (typeof supabaseClient !== 'undefined')
         ? supabaseClient
         : window.supabase.createClient(
@@ -17,14 +16,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentSort = 'newest';
 
+    const CATEGORY_ICON = {
+        '分享': 'fas fa-star',
+        '提問': 'fas fa-question-circle',
+        '聊天': 'fas fa-coffee',
+        '求助': 'fas fa-exclamation-circle'
+    };
+
     function escapeHtml(str) {
         if (!str) return '';
+        const amp = String.fromCharCode(38);
         return String(str)
-            .replace(/&/g, '&')
-            .replace(/</g, '<')
-            .replace(/>/g, '>')
-            .replace(/"/g, '"')
-            .replace(/'/g, ''');
+            .replace(/&/g, amp + 'amp;')
+            .replace(/</g, amp + 'lt;')
+            .replace(/>/g, amp + 'gt;')
+            .replace(/"/g, amp + 'quot;')
+            .replace(/'/g, amp + '#39;');
     }
 
     function formatShortDate(isoStr) {
@@ -38,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadPreviewPosts() {
-        grid.innerHTML = `<div class="preview-loading">🐾 正在載入討論話題...</div>`;
+        grid.innerHTML = `<div class="preview-loading"><i class="fas fa-spinner fa-spin"></i> 正在載入討論話題...</div>`;
 
         let query = db
             .from('forum_posts')
@@ -58,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (error) {
             grid.innerHTML = `
                 <div class="preview-empty">
-                    目前暫時無法讀取討論區，請直接<a href="forum.html">前往完整討論區</a>查看。
+                    <i class="fas fa-exclamation-circle"></i> 目前暫時無法讀取討論區，請直接<a href="forum.html">前往完整討論區</a>查看。
                 </div>`;
             return;
         }
@@ -66,22 +73,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!data || data.length === 0) {
             grid.innerHTML = `
                 <div class="preview-empty">
-                    🐾 討論區剛開張！快點擊上方「我要發文」，成為第一位分享毛孩故事的家長吧～
+                    <i class="fas fa-paw"></i> 討論區剛開張！快點擊上方「我要發文」，成為第一位分享毛孩故事的家長吧～
                 </div>`;
             return;
         }
 
         grid.innerHTML = data.map(post => {
-            const badgeIcon = post.author_has_pet ? '🐾' : '🌱';
+            const badgeIcon = post.author_has_pet
+                ? '<i class="fas fa-paw" style="color:#2d7a4f;"></i>'
+                : '<i class="fas fa-seedling" style="color:#10b981;"></i>';
+            const catIconClass = CATEGORY_ICON[post.category] || 'fas fa-tag';
             const mediaTags = [
-                post.image_url ? '<span class="preview-media-tag">📷 圖片</span>' : '',
-                post.video_url ? '<span class="preview-media-tag">🎬 影片</span>' : ''
+                post.image_url ? '<span class="preview-media-tag"><i class="fas fa-image"></i> 圖片</span>' : '',
+                post.video_url ? '<span class="preview-media-tag"><i class="fas fa-video"></i> 影片</span>' : ''
             ].join('');
 
             return `
                 <a href="forum.html?post=${encodeURIComponent(post.id)}" class="preview-post-card">
                     <div class="preview-card-top">
-                        <span class="preview-cat-badge cat-${escapeHtml(post.category)}">${escapeHtml(post.category)}</span>
+                        <span class="preview-cat-badge cat-${escapeHtml(post.category)}"><i class="${catIconClass}"></i> ${escapeHtml(post.category)}</span>
                         <span class="preview-card-time">${formatShortDate(post.created_at)}</span>
                     </div>
                     <h4 class="preview-card-title">${escapeHtml(post.title)}</h4>
@@ -89,8 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="preview-card-bottom">
                         <span class="preview-author">${badgeIcon} ${escapeHtml(post.author_nickname)} ${mediaTags}</span>
                         <span class="preview-stats">
-                            <span>❤️ ${post.likes_count}</span>
-                            <span>💬 ${post.comments_count}</span>
+                            <span><i class="fas fa-heart" style="color:#e11d48;"></i> ${post.likes_count}</span>
+                            <span><i class="fas fa-comment-dots" style="color:#0284c7;"></i> ${post.comments_count}</span>
                         </span>
                     </div>
                 </a>`;
