@@ -1,6 +1,6 @@
 // =========================================================
 // 首頁討論區精選預覽引擎 (js/home-forum-preview.js)
-// 只撈取 4 則貼文摘要，點擊卡片直接帶入 ?post=ID 跳轉 forum.html
+// 只撈取 4 則貼文摘要，支援多圖張數標示，點擊卡片帶入 ?post=ID 跳轉 forum.html
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('homeForumGrid');
@@ -87,8 +87,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? '<i class="fas fa-paw" style="color:#2d7a4f;"></i>'
                     : '<i class="fas fa-seedling" style="color:#10b981;"></i>');
             const catIconClass = CATEGORY_ICON[post.category] || 'fas fa-tag';
+
+            let imgCount = 0;
+            if (post.image_url) {
+                const rawImg = String(post.image_url).trim();
+                if (rawImg.startsWith('[')) {
+                    try {
+                        const arr = JSON.parse(rawImg);
+                        if (Array.isArray(arr)) imgCount = arr.filter(Boolean).length;
+                    } catch { imgCount = 1; }
+                } else {
+                    imgCount = 1;
+                }
+            }
+
             const mediaTags = [
-                post.image_url ? '<span class="preview-media-tag"><i class="fas fa-image"></i> 圖片</span>' : '',
+                imgCount > 0 ? `<span class="preview-media-tag"><i class="fas fa-image"></i> ${imgCount > 1 ? `圖片 (${imgCount})` : '圖片'}</span>` : '',
                 post.video_url ? '<span class="preview-media-tag"><i class="fas fa-video"></i> 影片</span>' : ''
             ].join('');
 
