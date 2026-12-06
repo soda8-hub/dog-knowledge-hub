@@ -259,10 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderImageGalleryHtml(urls, isComment = false) {
         if (!urls || urls.length === 0) return '';
         const total = urls.length;
-        const maxVisible = isComment ? 3 : 4;
+        const maxVisible = isComment ? 3 : 6;
         const shown = urls.slice(0, maxVisible);
         const remaining = total - maxVisible;
-        const countClass = total <= 4 ? `gallery-${total}` : 'gallery-many';
+        const countClass = total <= 6 ? `gallery-${total}` : 'gallery-many';
         const wrapClass = isComment ? `comment-media-gallery ${countClass}` : `post-media-gallery ${countClass}`;
         return `
             <div class="${wrapClass}" data-gallery="${escapeHtml(JSON.stringify(urls))}">
@@ -379,14 +379,16 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
     }
 
-    function renderVideoBlock(rawUrl, isCompact = false) {
+    function renderVideoBlock(rawUrl, layoutMode = false) {
         if (!rawUrl || !isSafeHttpUrl(rawUrl)) return '';
         const url = rawUrl.trim();
-        const compact = isCompact ? ' is-compact' : '';
+        const compact = layoutMode === 'row'
+            ? ' is-compact is-row-card'
+            : (layoutMode ? ' is-compact' : '');
         const cached = getCachedPreview(url);
         const host = getUrlHostname(url);
         const cachedImg = (cached && cached.image && isSafeHttpUrl(cached.image)) ? cached.image : '';
-
+        
         // 1. YouTube / Shorts
         const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
         if (yt && yt[1]) {
@@ -501,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 previewUrl: url,
                 thumbUrl: cachedImg,
                 providerGlyph: '𝕏',
-                providerName: 'X (Twitter)',
+                providerName: ' (Twitter)',
                 title: (cached && cached.title) || 'X 貼文／影片（點擊站內展開）',
                 sub: '點擊展開站內貼文與播放器'
             });
@@ -634,7 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     card.href = url;
                     card.target = '_blank';
                     card.rel = 'noopener noreferrer';
-                    card.className = `media-link-card is-external${el.classList.contains('is-compact') ? ' is-compact' : ''}`;
+                    card.className = `media-link-card is-external${el.classList.contains('is-compact') ? ' is-compact' : ''}${el.classList.contains('is-row-card') ? ' is-row-card' : ''}`;
                     card.innerHTML = `
                         <div class="media-link-thumb">
                             <img src="${escapeHtml(meta.image)}" alt="連結縮圖" loading="lazy" onerror="this.closest('.media-link-thumb').style.display='none'">
@@ -860,14 +862,24 @@ document.addEventListener('DOMContentLoaded', () => {
             ? '<i class="fas fa-user-secret" title="完全匿名發佈"></i>'
             : (post.author_has_pet ? '<i class="fas fa-paw" title="毛孩家長"></i>' : '<i class="fas fa-seedling" title="準備養狗"></i>');
         const postImages = parseImageUrls(post.image_url);
-        const hasBoth = postImages.length > 0 && Boolean(post.video_url);
+        const hasVideo = Boolean(post.video_url);
 
-        const mediaHtml = hasBoth
-            ? `<div class="post-media-duo">
-                   <div class="post-media-duo-col">${renderImageGalleryHtml(postImages, false)}</div>
-                   <div class="post-media-duo-col">${renderVideoBlock(post.video_url, true)}</div>
-               </div>`
-            : `${renderImageGalleryHtml(postImages, false)}${post.video_url ? renderVideoBlock(post.video_url, false) : ''}`;
+        let mediaHtml = '';
+        if (postImages.length === 1 && hasVideo) {
+            // 剛好 1 張圖 ＋ 1 個外部連結：桌面左右並排切齊、手機上下堆疊
+            mediaHtml = `<div class="post-media-duo">
+                <div class="post-media-duo-col">${renderImageGalleryHtml(postImages, false)}</div>
+                <div class="post-media-duo-col">${renderVideoBlock(post.video_url, true)}</div>
+            </div>`;
+        } else if (postImages.length >= 2 && hasVideo) {
+            // 多張圖 ＋ 1 個外部連結：上方依張數自適應滿寬網格、下方精巧橫式連結卡（避免擠壓或拉出大片空白）
+            mediaHtml = `<div class="post-media-stack">
+                ${renderImageGalleryHtml(postImages, false)}
+                ${renderVideoBlock(post.video_url, 'row')}
+            </div>`;
+        } else {
+            mediaHtml = `${renderImageGalleryHtml(postImages, false)}${hasVideo ? renderVideoBlock(post.video_url, false) : ''}`;
+        }
 
         if (post.is_deleted) {
             return `
