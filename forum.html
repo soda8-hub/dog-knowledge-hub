@@ -340,9 +340,9 @@
 
                 <div class="form-group">
                     <label for="postVideoInput">5. 影片或外部連結（選填）</label>
-                    <input type="url" id="postVideoInput" class="modal-input" placeholder="貼上 YouTube / Shorts / Google Drive 或外部參考連結...">
+                    <input type="url" id="postVideoInput" class="modal-input" placeholder="貼上 YouTube / IG / X / Threads 等連結...">
                     <small class="form-hint">
-                        <i class="fas fa-info-circle ic-blue"></i> 系統會自動擷取連結縮圖以精巧卡片顯示；YouTube、Vimeo 與 Google 雲端影片點擊縮圖即可直接播放。
+                        <i class="fas fa-info-circle ic-blue"></i> 為節省伺服器空間，不開放直接上傳大型影片檔；請將影片上傳至 YouTube（可設為不公開）或 Google 雲端硬碟（設為知道連結者可檢視）後貼上連結。系統會自動擷取連結縮圖，支援 YouTube、Instagram、TikTok、Facebook、X、Threads、Vimeo 與 Google 雲端點擊直接展開播放。
                     </small>
                 </div>
 
@@ -403,10 +403,79 @@
                     <input type="text" id="authPassword" class="modal-input" placeholder="請設定 8 碼以上密碼" autocomplete="off" data-lpignore="true" style="-webkit-text-security: disc; text-security: disc; margin-bottom: 0; padding-right: 40px;" required>
                     <i id="togglePassword" class="fas fa-eye-slash" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #888; font-size: 16px;" title="顯示密碼"></i>
                 </div>
-                <div style="text-align: right; margin-top: -5px; margin-bottom: 15px;">
+                <div style="text-align: right; margin-top: -5px; margin-bottom: 12px;">
                     <span id="forgotPasswordBtn" style="color: #999999; font-size: 13px; cursor: pointer; text-decoration: underline;">忘記密碼？</span>
                 </div>
-                <button id="sendCodeBtn" class="modal-btn primary-btn">下一步 (獲取驗證碼)</button>
+
+                <!-- 互動式知情權導覽（方案一：狗狗圖示集腳印 ＋ 白話／正式條文切換 ＋ 老會員記憶收合） -->
+                <div class="auth-privacy-box" id="authPrivacyBox">
+                    <div id="authPrivacyTour" class="auth-privacy-tour">
+                        <div class="privacy-tour-top">
+                            <span class="privacy-tour-badge">
+                                <i class="fas fa-dog privacy-dog-mascot"></i>
+                                <span>汪星人隱私小導覽</span>
+                            </span>
+                            <div class="privacy-lang-toggle" role="group" aria-label="切換白話版或正式條文">
+                                <button type="button" class="privacy-lang-btn active" data-lang="plain">白話版</button>
+                                <button type="button" class="privacy-lang-btn" data-lang="formal">正式條文</button>
+                            </div>
+                        </div>
+
+                        <div class="privacy-paw-progress">
+                            <span class="privacy-progress-label">點完 3 顆狗狗圖示集滿腳印：</span>
+                            <div class="privacy-paw-stamps" id="privacyPawStamps">
+                                <span class="paw-stamp-slot" data-slot="0"><i class="fas fa-paw"></i></span>
+                                <span class="paw-stamp-slot" data-slot="1"><i class="fas fa-paw"></i></span>
+                                <span class="paw-stamp-slot" data-slot="2"><i class="fas fa-paw"></i></span>
+                                <span class="paw-progress-count" id="privacyPawCount">0/3</span>
+                            </div>
+                        </div>
+
+                        <div class="privacy-dog-tabs" id="privacyDogTabs">
+                            <button type="button" class="privacy-dog-tab tab-email" data-topic="email">
+                                <span class="tab-main-icon"><i class="fas fa-dog"></i></span>
+                                <span class="tab-label">信箱去哪了</span>
+                                <span class="tab-paw-mark"><i class="fas fa-paw"></i></span>
+                            </button>
+                            <button type="button" class="privacy-dog-tab tab-photo" data-topic="photo">
+                                <span class="tab-main-icon"><i class="fas fa-bone"></i></span>
+                                <span class="tab-label">照片怎麼用</span>
+                                <span class="tab-paw-mark"><i class="fas fa-paw"></i></span>
+                            </button>
+                            <button type="button" class="privacy-dog-tab tab-delete" data-topic="delete">
+                                <span class="tab-main-icon"><i class="fas fa-paw"></i></span>
+                                <span class="tab-label">刪得掉嗎</span>
+                                <span class="tab-paw-mark"><i class="fas fa-paw"></i></span>
+                            </button>
+                        </div>
+
+                        <div class="privacy-stage-card" id="privacyStageCard">
+                            <div class="privacy-stage-placeholder">
+                                <i class="fas fa-paw"></i> 點選上方 3 顆狗狗圖示，3 秒看懂你的隱私權益！
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="authPrivacyCompact" class="auth-privacy-compact" style="display: none;">
+                        <div class="privacy-compact-top">
+                            <span class="privacy-compact-tag"><i class="fas fa-paw"></i> 歡迎回來，您已完成隱私導覽</span>
+                            <button type="button" id="replayPrivacyTourBtn" class="privacy-replay-btn">
+                                <i class="fas fa-redo-alt"></i> 重新體驗隱私互動導覽
+                            </button>
+                        </div>
+                    </div>
+
+                    <label class="auth-privacy-check-label" for="authPrivacyCheck">
+                        <input type="checkbox" id="authPrivacyCheck">
+                        <span id="authPrivacyCheckText">集滿 3 枚狗腳印後，將自動勾選同意本平台隱私說明</span>
+                    </label>
+
+                    <p id="authPrivacyError" class="auth-privacy-error" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i> 請先點完上方 3 顆狗狗圖示或勾選同意隱私說明喔！
+                    </p>
+                </div>
+
+                <button id="sendCodeBtn" class="modal-btn primary-btn" disabled>下一步 (獲取驗證碼)</button>
             </div>
 
             <div id="step2-verify" style="display: none;">
