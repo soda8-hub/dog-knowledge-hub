@@ -1,7 +1,7 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
 // 涵蓋：WebP 自動轉檔、多圖上傳(最多20張)、多圖燈箱(右上角順序標示＋滑動)、
-//       外部連結縮圖與站內展開播放器(YT/Drive/Vimeo/IG/TikTok/FB/影片檔)、
+//       外部連結縮圖與站內展開播放器(YT/Drive/Vimeo/IG/TikTok/FB/X/Threads/影片檔)、
 //       圖文＋連結左右並排、全裝置下滑縮小吸頂列、留言預設預覽/隱藏/排序/3px枝線、
 //       智慧刪除、個人足跡、懸浮回到頂端、智慧重整回頂端(僅異常卡頓保留原位)
 // =========================================================
@@ -297,15 +297,74 @@ document.addEventListener('DOMContentLoaded', () => {
         try { sessionStorage.setItem('lp_cache_' + url, JSON.stringify(meta)); } catch (e) {}
     }
 
-    function buildEmbedCardHtml({ cls, embedUrl, directVideo, originalUrl, shape, previewUrl, previewKind, thumbUrl, providerIcon, providerName, title, sub }) {
+    // 按需載入外部官方嵌入腳本（X / Threads 共用）
+    const loadedExternalScripts = new Map();
+    function loadExternalScriptOnce(src, forceReload = false) {
+        if (!forceReload && loadedExternalScripts.has(src)) return loadedExternalScripts.get(src);
+        const p = new Promise((resolve, reject) => {
+            if (forceReload) document.querySelectorAll(`script[data-dynamic-embed="${src}"]`).forEach(s => s.remove());
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.dataset.dynamicEmbed = src;
+            s.onload = () => resolve();
+            s.onerror = () => { loadedExternalScripts.delete(src); reject(new Error('載入官方嵌入腳本失敗')); };
+            document.head.appendChild(s);
+        });
+        loadedExternalScripts.set(src, p);
+        return p;
+    }
+
+    async function mountXWidget(tweetId, mountEl) {
+        try {
+            await loadExternalScriptOnce('https://platform.twitter.com/widgets.js');
+            const twttr = window.twttr;
+            if (!twttr) throw new Error('X widgets 不可用');
+            if (typeof twttr.ready === 'function') await new Promise(r => twttr.ready(r));
+            if (!twttr.widgets || typeof twttr.widgets.createTweet !== 'function') throw new Error('X widgets 不可用');
+            mountEl.innerHTML = '';
+            const rendered = await twttr.widgets.createTweet(tweetId, mountEl, { align: 'center', dnt: true, lang: 'zh-tw' });
+            if (!rendered) {
+                mountEl.innerHTML = '<div class="social-widget-error">無法在站內載入此 X 貼文（可能已刪除、設為不公開，或遭瀏覽器追蹤防護阻擋），請點擊下方開啟原始連結。</div>';
+            }
+        } catch (err) {
+            mountEl.innerHTML = '<div class="social-widget-error">無法載入 X 內嵌播放器（可能受瀏覽器追蹤防護阻擋），請點擊下方開啟原始連結。</div>';
+        }
+    }
+
+    async function mountThreadsWidget(cleanPermalink, mountEl) {
+        mountEl.innerHTML = `
+            <blockquote class="text-post-media" data-text-post-permalink="${escapeHtml(cleanPermalink)}" data-text-post-version="0" style="background:#FFF; border-radius:12px; margin:0 auto; max-width:480px; width:100%;">
+                <a href="${escapeHtml(cleanPermalink)}" target="_blank" rel="noopener noreferrer" class="social-widget-loading"><i class="fas fa-spinner fa-spin"></i> 正在載入 Threads 貼文...</a>
+            </blockquote>`;
+        const processEmbeds = () => {
+            if (window.threads?.Embeds?.process) { window.threads.Embeds.process(); return true; }
+            if (window.instgrm?.Embeds?.process) { window.instgrm.Embeds.process(); return true; }
+            return false;
+        };
+        try {
+            if (processEmbeds()) return;
+            const alreadyLoaded = loadedExternalScripts.has('https://www.threads.com/embed.js');
+            await loadExternalScriptOnce('https://www.threads.com/embed.js', alreadyLoaded);
+            processEmbeds();
+        } catch (err) {
+            mountEl.innerHTML = '<div class="social-widget-error">無法載入 Threads 內嵌卡片（可能受原平台權限或瀏覽器追蹤防護阻擋），請點擊下方開啟原始連結。</div>';
+        }
+    }
+
+    function buildEmbedCardHtml({ cls, embedUrl, directVideo, embedWidget, tweetId, cleanPermalink, originalUrl, shape, previewUrl, previewKind, thumbUrl, providerIcon, providerGlyph, providerName, title, sub }) {
         const attrs = [
             embedUrl ? `data-embed-url="${escapeHtml(embedUrl)}"` : '',
             directVideo ? `data-direct-video="${escapeHtml(directVideo)}"` : '',
+            embedWidget ? `data-embed-widget="${escapeHtml(embedWidget)}"` : '',
+            tweetId ? `data-tweet-id="${escapeHtml(tweetId)}"` : '',
+            cleanPermalink ? `data-clean-permalink="${escapeHtml(cleanPermalink)}"` : '',
             `data-original-url="${escapeHtml(originalUrl)}"`,
             shape ? `data-embed-shape="${shape}"` : '',
             previewUrl ? `data-preview-url="${escapeHtml(previewUrl)}" data-preview-kind="${previewKind || 'external'}"` : ''
         ].filter(Boolean).join(' ');
         const thumbImg = thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(providerName)} 縮圖" loading="lazy" onerror="this.style.display='none'">` : '';
+        const iconHtml = providerGlyph ? `<span class="brand-glyph">${providerGlyph}</span>` : `<i class="${providerIcon}"></i>`;
         return `
             <div class="media-link-card ${cls}" ${attrs} role="button" tabindex="0" title="點擊展開播放器">
                 <div class="media-link-thumb">
@@ -313,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="media-play-badge"><i class="fas fa-play"></i></span>
                 </div>
                 <div class="media-link-info">
-                    <span class="media-link-provider"><i class="${providerIcon}"></i> ${escapeHtml(providerName)}</span>
+                    <span class="media-link-provider">${iconHtml} ${escapeHtml(providerName)}</span>
                     <span class="media-link-title">${escapeHtml(title)}</span>
                     <span class="media-link-sub">${escapeHtml(sub)}</span>
                 </div>
@@ -430,7 +489,44 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // 7. 直接影片檔 (.mp4 / .webm / .ogg)
+        // 7. X (原 Twitter) 貼文／影片：官方 widgets.js 站內展開播放
+        const xMatch = url.match(/(?:x\.com|twitter\.com)\/(?:[^\/?#]+\/status|i\/web\/status)\/(\d+)/i);
+        if (xMatch && xMatch[1]) {
+            return buildEmbedCardHtml({
+                cls: `is-external is-x${compact}`,
+                embedWidget: 'x',
+                tweetId: xMatch[1],
+                originalUrl: url,
+                shape: 'widget',
+                previewUrl: url,
+                thumbUrl: cachedImg,
+                providerGlyph: '𝕏',
+                providerName: 'X (Twitter)',
+                title: (cached && cached.title) || 'X 貼文／影片（點擊站內展開）',
+                sub: '點擊展開站內貼文與播放器'
+            });
+        }
+
+        // 8. Threads (threads.com / threads.net) 貼文／影片：官方 embed.js 站內展開播放
+        const thMatch = url.match(/threads\.(?:net|com)\/(?:@[^\/?#]+\/post|t)\/([a-zA-Z0-9_-]+)/i);
+        if (thMatch && thMatch[1]) {
+            const cleanPermalink = url.split('?')[0].split('#')[0];
+            return buildEmbedCardHtml({
+                cls: `is-external is-threads${compact}`,
+                embedWidget: 'threads',
+                cleanPermalink,
+                originalUrl: url,
+                shape: 'widget',
+                previewUrl: url,
+                thumbUrl: cachedImg,
+                providerGlyph: '@',
+                providerName: 'Threads',
+                title: (cached && cached.title) || 'Threads 貼文／影片（點擊站內展開）',
+                sub: '點擊展開站內貼文與播放器'
+            });
+        }
+
+        // 9. 直接影片檔 (.mp4 / .webm / .ogg)
         if (/\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(url)) {
             return buildEmbedCardHtml({
                 cls: `is-direct-video${compact}`,
@@ -444,7 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // 8. 其他外部網站（開新分頁）
+        // 10. 其他外部網站（開新分頁）
         if (cachedImg) {
             return `
                 <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="media-link-card is-external${compact}">
@@ -1052,18 +1148,31 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 點擊縮圖卡展開站內播放器 (YT/Drive/Vimeo/IG/TikTok/FB/直接影片檔)
-        const embedCard = e.target.closest('.media-link-card[data-embed-url], .media-link-card[data-direct-video]');
+        // 點擊縮圖卡展開站內播放器 (YT/Drive/Vimeo/IG/TikTok/FB/X/Threads/直接影片檔)
+        const embedCard = e.target.closest('.media-link-card[data-embed-url], .media-link-card[data-direct-video], .media-link-card[data-embed-widget]');
         if (embedCard) {
             const directUrl = embedCard.dataset.directVideo;
             const embedUrl = embedCard.dataset.embedUrl;
-            const origUrl = embedCard.dataset.originalUrl || directUrl || embedUrl;
+            const widgetType = embedCard.dataset.embedWidget;
+            const origUrl = embedCard.dataset.originalUrl || directUrl || embedUrl || '';
             const shape = embedCard.dataset.embedShape || 'landscape';
-            const shapeCls = shape === 'social' ? ' is-social' : (shape === 'vertical' ? ' is-vertical' : '');
+            const shapeCls = shape === 'widget' ? ' is-widget' : (shape === 'social' ? ' is-social' : (shape === 'vertical' ? ' is-vertical' : ''));
             const wrap = document.createElement('div');
             wrap.className = `inline-embed-shell${shapeCls}`;
 
-            if (directUrl && isSafeHttpUrl(directUrl)) {
+            if (widgetType === 'x' && embedCard.dataset.tweetId) {
+                wrap.innerHTML = `
+                    <div class="social-widget-mount"><div class="social-widget-loading"><i class="fas fa-spinner fa-spin"></i> 正在載入 X 貼文...</div></div>
+                    <a href="${escapeHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="embed-fallback-bar"><span>若受平台或追蹤防護限制無法顯示，點此開啟原始連結</span><i class="fas fa-external-link-alt"></i></a>`;
+                embedCard.replaceWith(wrap);
+                mountXWidget(embedCard.dataset.tweetId, wrap.querySelector('.social-widget-mount'));
+            } else if (widgetType === 'threads' && embedCard.dataset.cleanPermalink) {
+                wrap.innerHTML = `
+                    <div class="social-widget-mount"></div>
+                    <a href="${escapeHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="embed-fallback-bar"><span>若受平台權限限制無法顯示，點此開啟原始連結</span><i class="fas fa-external-link-alt"></i></a>`;
+                embedCard.replaceWith(wrap);
+                mountThreadsWidget(embedCard.dataset.cleanPermalink, wrap.querySelector('.social-widget-mount'));
+            } else if (directUrl && isSafeHttpUrl(directUrl)) {
                 wrap.innerHTML = `
                     <div class="video-embed-container is-controlled"><video controls autoplay playsinline src="${escapeHtml(directUrl)}" style="width:100%; height:100%; background:#000;"></video></div>
                     <a href="${escapeHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="embed-fallback-bar"><span>無法播放嗎？點此開啟原始連結</span><i class="fas fa-external-link-alt"></i></a>`;
@@ -1252,6 +1361,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     postsContainer.addEventListener('keydown', (e) => {
+        const cardBtn = e.target.closest('.media-link-card[role="button"]');
+        if (cardBtn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cardBtn.click(); return; }
         if (isTouchOrMobileDevice() || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
         const ta = e.target.closest('.comment-textarea');
         if (!ta) return;
