@@ -1,8 +1,9 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
 // 涵蓋：WebP 自動轉檔、多圖上傳 (最多 20 張)、多圖燈箱(右上角順序標示＋手勢滑動)、
-//       外部連結縮略圖預覽、留言預設顯示/他人優先、枝狀回覆連結、留言排序 (時間/愛心)、
-//       智慧刪除、個人足跡、懸浮回到頂端、智慧重整回頂端 (僅異常卡頓保留原位)
+//       外部連結縮略圖預覽、留言預設預覽/隱藏切換/他人優先、3px 枝狀回覆連結、
+//       留言排序 (時間/愛心)、智慧刪除、個人足跡、懸浮回到頂端、
+//       智慧重整回頂端 (僅異常卡頓保留原位)
 // =========================================================
 
 // 頁面載入前即先設定手動捲動恢復，避免瀏覽器預設在一般重整時強制跳回舊座標
@@ -891,7 +892,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </article>`;
         }
 
-        // 有留言時預設直接顯示前 2 串（無須每次先點開）；點擊留言鈕可直接展開並聚焦底部輸入框
+        // 有留言時預設直接顯示預覽串；點擊留言鈕可直接展開並聚焦底部輸入框
         const shouldShowCommentsArea = comments.length > 0 || isExpanded;
 
         return `
@@ -1081,104 +1082,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return headerBarHtml + threadsHtml + expandMoreHtml + formHtml;
     }
 
-        const currentSort = state.commentSortByPost.get(postId) || 'newest';
-        const sortedTopComments = sortTopComments(rawTopComments, currentSort);
-        const visibleTopComments = isFullExpanded
-            ? sortedTopComments
-            : sortedTopComments.slice(0, PREVIEW_THREADS_LIMIT);
-        const hiddenCount = sortedTopComments.length - visibleTopComments.length;
-
-        // 1. 留言區頂部列（含留言排序：時間新舊、愛心多寡）
-        const headerBarHtml = rawTopComments.length > 0 ? `
-            <div class="comments-header-bar">
-                <span class="comments-section-title">
-                    <i class="fas fa-comments ic-green"></i> 討論留言（${comments.length} 則）
-                </span>
-                <div class="comment-sort-pills" data-post-id="${postId}">
-                    <button type="button" class="comment-sort-pill ${currentSort === 'newest' ? 'active' : ''}" data-csort="newest">
-                        <i class="fas fa-clock"></i> 最新
-                    </button>
-                    <button type="button" class="comment-sort-pill ${currentSort === 'oldest' ? 'active' : ''}" data-csort="oldest">
-                        <i class="fas fa-history"></i> 最舊
-                    </button>
-                    <button type="button" class="comment-sort-pill ${currentSort === 'likes_desc' ? 'active' : ''}" data-csort="likes_desc">
-                        <i class="fas fa-heart"></i> 愛心最多
-                    </button>
-                    <button type="button" class="comment-sort-pill ${currentSort === 'likes_asc' ? 'active' : ''}" data-csort="likes_asc">
-                        <i class="far fa-heart"></i> 愛心最少
-                    </button>
-                </div>
-            </div>` : '';
-
-        // 2. 他人留言與枝狀回覆串優先顯示在上方
-        const threadsHtml = visibleTopComments.length > 0
-            ? `<div class="comments-list-body">
-                ${visibleTopComments.map(c => {
-                    const replies = repliesMap.get(c.id) || [];
-                    const branchHtml = replies.length > 0
-                        ? `<div class="comment-replies-branch">
-                               ${replies.map(r => renderSingleCommentHtml(r, true, isPostDeleted)).join('')}
-                           </div>`
-                        : '';
-                    return `
-                        <div class="comment-thread" data-thread-id="${c.id}">
-                            ${renderSingleCommentHtml(c, false, isPostDeleted)}
-                            ${branchHtml}
-                        </div>`;
-                }).join('')}
-               </div>`
-            : `<div style="font-size:13.5px; color:#94a3b8; text-align:center; padding:6px 0 10px;">目前還沒有留言，成為第一個回應的家長吧！</div>`;
-
-        // 3. 若超過預設預覽串數，顯示展開／收合全部留言鈕
-        const expandMoreHtml = hiddenCount > 0
-            ? `<button type="button" class="expand-more-comments-btn" data-post-id="${postId}" data-action="expand">
-                    <i class="fas fa-chevron-down"></i> 展開其餘 ${hiddenCount} 串留言（共 ${comments.length} 則）
-               </button>`
-            : (isFullExpanded && sortedTopComments.length > PREVIEW_THREADS_LIMIT
-                ? `<button type="button" class="expand-more-comments-btn" data-post-id="${postId}" data-action="collapse">
-                        <i class="fas fa-chevron-up"></i> 收合部分留言
-                   </button>`
-                : '');
-
-        // 4. 撰寫留言表單移至留言列表最下方，且預設精簡單行（點擊才展開工具列），不再擋住他人留言
-        const commentHint = isTouchOrMobileDevice()
-            ? '寫下友善留言...'
-            : '寫下友善留言...（Enter 送出 / Shift + Enter 換行）';
-
-        const composerCollapsedClass = rawTopComments.length > 0 ? ' is-collapsed' : '';
-        const formHtml = isPostDeleted ? '' : `
-            <div class="comment-composer-area">
-                <form class="comment-form${composerCollapsedClass}" data-post-id="${postId}" data-parent-id="">
-                    <div class="comment-input-row">
-                        <textarea class="comment-textarea" placeholder="${commentHint}" maxlength="1000" required></textarea>
-                        <button type="button" class="comment-quick-expand-btn"><i class="fas fa-pen"></i> 留言</button>
-                    </div>
-                    <div class="comment-multi-preview" style="display: none;"></div>
-                    <div class="comment-video-input-row" style="display: none;">
-                        <input type="url" class="comment-video-input" placeholder="貼上 YouTube / 影片或外部參考連結（選填）...">
-                    </div>
-                    <div class="comment-toolbar">
-                        <div class="comment-media-controls">
-                            <label class="comment-img-btn">
-                                <i class="fas fa-images"></i> 附加圖片 (最多20張)
-                                <input type="file" class="comment-img-input" accept="image/*" multiple hidden>
-                            </label>
-                            <button type="button" class="comment-video-toggle-btn">
-                                <i class="fas fa-link"></i> 附加影片/連結
-                            </button>
-                            <span class="comment-img-status" style="font-size:12px; color:#047857;"></span>
-                        </div>
-                        <button type="submit" class="comment-submit-btn">送出留言</button>
-                    </div>
-                    <div class="comment-guideline-hint">
-                        <i class="fas fa-heart"></i> 友善原則：不人身攻擊、不惡意引戰；留言採會員暱稱顯示。
-                    </div>
-                </form>
-            </div>`;
-
-        return headerBarHtml + threadsHtml + expandMoreHtml + formHtml;
-    }
-
     function renderSingleCommentHtml(c, isReply, isPostDeleted = false) {
         const isOwner = state.user && state.user.id === c.user_id;
         const isLiked = state.userLikes.has(`comment:${c.id}`);
@@ -1230,7 +1133,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
     }
 
-    // 單一貼文局部刷新留言區（切換留言排序或展開時不重整整頁）
+    // 單一貼文局部刷新留言區（切換留言排序、隱藏或展開時不重整整頁）
     function refreshPostCommentsArea(postId) {
         const post = state.posts.find(p => String(p.id) === String(postId));
         const wrap = document.getElementById(`comments-wrap-${postId}`);
@@ -1331,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    // 6. 事件委派：留言排序、點擊展開影片、多圖燈箱、按讚、珍藏、回覆、刪除
+    // 6. 事件委派：留言隱藏/排序、點擊展開影片、多圖燈箱、按讚、珍藏、回覆、刪除
     // =========================================================
     postsContainer.addEventListener('focusin', (e) => {
         const ta = e.target.closest('.comment-textarea');
@@ -1450,12 +1353,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 8. 貼文下方「留言 (X)」按鈕：開啟留言區並直接聚焦底部的留言輸入框
+        // 8. 貼文下方「留言 (X)」按鈕：解除隱藏、展開留言區並直接聚焦底部的留言輸入框
         const toggleBtn = e.target.closest('.toggle-comments-btn');
         if (toggleBtn) {
             const postId = toggleBtn.dataset.postId;
-            state.expandedPosts.add(postId);
             state.hiddenCommentsPosts.delete(postId);
+            state.expandedPosts.add(postId);
             refreshPostCommentsArea(postId);
             const wrap = document.getElementById(`comments-wrap-${postId}`);
             if (wrap) {
@@ -1742,8 +1645,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 form._webpImages.forEach(item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
                 form._webpImages = [];
             }
-            state.expandedPosts.add(postId);
             state.hiddenCommentsPosts.delete(postId);
+            state.expandedPosts.add(postId);
             await loadForumData();
         } catch (err) {
             alert('留言失敗：' + err.message);
@@ -2221,8 +2124,8 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFilterToggleIndicator();
 
         if (postId) {
-            state.expandedPosts.add(postId);
             state.hiddenCommentsPosts.delete(postId);
+            state.expandedPosts.add(postId);
         }
         renderFeed();
 
@@ -2259,6 +2162,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (postId) {
             state._urlHandled = true;
+            state.hiddenCommentsPosts.delete(postId);
             state.expandedPosts.add(postId);
             focusForumTarget('post', postId, postId);
             return;
