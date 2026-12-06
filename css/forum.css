@@ -1891,7 +1891,7 @@ main.forum-main-container {
 .gallery-tile img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
     transition: transform 0.25s ease;
 }
@@ -2694,7 +2694,7 @@ main.forum-main-container {
     display: none !important;
 }
 
-/* 圖文與外部連結同時存在：桌面左右並排、手機自動上下堆疊 */
+/* 圖文與外部連結同時存在：桌面左右並排且上下邊緣精準切齊、手機自動上下堆疊 */
 .post-media-duo {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2707,6 +2707,8 @@ main.forum-main-container {
 
 .post-media-duo-col {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .post-media-duo .post-media-gallery,
@@ -2720,6 +2722,62 @@ main.forum-main-container {
 .post-media-duo .post-media-gallery.gallery-1 .gallery-tile,
 .post-media-duo .post-media-gallery.gallery-1 .gallery-tile img {
     max-height: 290px;
+}
+
+/* 桌面端：左側圖片與右側縮圖預覽卡並排時，強制同高切齊上下邊緣（展開播放器時自動恢復自然高度） */
+@media (min-width: 769px) {
+    .post-media-duo:has(.media-link-card) {
+        align-items: stretch;
+    }
+
+    .post-media-duo:has(.media-link-card) .media-link-card {
+        flex: 1;
+        height: 100%;
+    }
+
+    .post-media-duo:has(.media-link-card) .media-link-info {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery {
+        flex: 1;
+        height: 100%;
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 .gallery-tile {
+        position: relative;
+        height: 100%;
+        min-height: 240px;
+        max-height: none;
+        aspect-ratio: auto;
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 .gallery-tile img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-2,
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-3,
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-4,
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-many {
+        grid-auto-rows: 1fr;
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-3 {
+        grid-template-rows: repeat(2, 1fr);
+    }
+
+    .post-media-duo:has(.media-link-card) .post-media-gallery:not(.gallery-1) .gallery-tile {
+        aspect-ratio: auto;
+        height: 100%;
+    }
 }
 
 @media (max-width: 768px) {
