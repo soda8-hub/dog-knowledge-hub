@@ -1,15 +1,13 @@
 // =========================================================
 // AI 狗狗品種圖像辨識引擎 (js/dog-ai-classifier.js)
 // 支援：上傳照片 / 即時鏡頭雙模式、取消重置恢復原樣、按需載入 TF.js、
-//       優先讀取本地 ./my_model/ 並自動備援 Teachable Machine 雲端連結、
-//       辨識結果自動串聯 breeds.html 品種百科精準跳轉
+//       信心度門檻與差距判定（降低 16 種以外犬種誤判）、支援犬種清單、
+//       優先讀取本地 ./my_model/ 並自動備援 Teachable Machine 雲端連結
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
     const card = document.getElementById('aiBreedCard');
     if (!card) return;
 
-    // 優先使用專案本地 ./my_model/（上傳 機器學習狗狗.zip 內的 3 個檔案即可）
-    // 若尚未上傳本地資料夾，自動備援至同學的 Teachable Machine 雲端共用模型
     const LOCAL_MODEL_URL = './my_model/';
     const CLOUD_MODEL_URL = 'https://teachablemachine.withgoogle.com/models/84YNbcif1/';
 
@@ -35,6 +33,12 @@ document.addEventListener('DOMContentLoaded', () => {
         '馬爾濟斯': null,
         '臘腸狗': null
     };
+
+    // 信心度與模糊度門檻（解決 Softmax 對 16 種以外犬種強制硬選的問題）
+    const CONFIDENCE_HIGH = 0.65;  // 低於 65% 視為不確定
+    const CONFIDENCE_LOW = 0.45;   // 低於 45% 視為高度可能非內建品種或非清晰犬隻
+    const MARGIN_THRESHOLD = 0.20; // 第 1 與第 2 名差距小於 20% 視為特徵重疊/疑似米克斯
+    const SUPPORTED_BREEDS = Object.keys(BREED_FOCUS_MAP);
 
     // DOM 元素
     const modeUploadBtn = document.getElementById('aiModeUploadBtn');
@@ -115,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 await loadScriptOnce(TM_IMAGE_CDN);
             }
 
-            // 優先讀取專案內的 ./my_model/，失敗時自動切換至雲端連結
             try {
                 model = await window.tmImage.load(
                     LOCAL_MODEL_URL + 'model.json',
@@ -155,10 +158,41 @@ document.addEventListener('DOMContentLoaded', () => {
             .sort((a, b) => b.probability - a.probability)
             .slice(0, 3);
 
+        const top = sorted[0];
+        const second = sorted[1] || { probability: 0 };
+        const topProb = top ? top.probability : 0;
+        const margin = topProb - second.probability;
+        const isVeryUncertain = topProb < CONFIDENCE_LOW;
+        const isUncertain = topProb < CONFIDENCE_HIGH || margin < MARGIN_THRESHOLD;
+
         resultsBox.style.display = 'block';
-        predictionsList.innerHTML = sorted.map((item, idx) => {
+
+        let noticeHtml = '';
+        if (isVeryUncertain) {
+            noticeHtml = `
+                <div class="ai-uncertain-alert is-strong">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>無法確定品種（可能非內建 16 種犬種）</strong>
+                        <p>最高相似度僅 ${(topProb * 100).toFixed(1)}%，這張照片可能是米克斯、其他未收錄犬種，或角度／光線不夠清晰。以下僅列出外觀最接近的參考項目。</p>
+                    </div>
+                </div>`;
+        } else if (isUncertain) {
+            noticeHtml = `
+                <div class="ai-uncertain-alert">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>辨識特徵較接近多種犬種（僅供參考）</strong>
+                        <p>模型目前僅支援 16 種常見犬種；若毛孩是米克斯或其他未收錄品種，系統會從這 16 種中挑選外觀最相近者。</p>
+                    </div>
+                </div>`;
+        }
+
+        const barsHtml = sorted.map((item, idx) => {
             const pct = (item.probability * 100).toFixed(1);
-            const rowClass = idx === 0 ? 'is-top' : (idx === 1 ? 'is-second' : '');
+            const rowClass = isUncertain
+                ? (idx === 0 ? 'is-uncertain-top' : '')
+                : (idx === 0 ? 'is-top' : (idx === 1 ? 'is-second' : ''));
             return `
                 <div class="ai-pred-row ${rowClass}">
                     <div class="ai-pred-top">
@@ -171,21 +205,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>`;
         }).join('');
 
-        // 串聯品種百科
-        const top = sorted[0];
-        if (top && top.probability >= 0.25) {
+        const supportedHtml = `
+            <details class="ai-supported-details">
+                <summary><i class="fas fa-list-ul"></i> 查看模型支援的 16 種犬種</summary>
+                <div class="ai-supported-chips">
+                    ${SUPPORTED_BREEDS.map(b => `<span>${escapeHtml(b)}</span>`).join('')}
+                </div>
+            </details>`;
+
+        predictionsList.innerHTML = noticeHtml + barsHtml + supportedHtml;
+
+        if (isVeryUncertain) {
+            breedLinkWrap.innerHTML = `
+                <a href="forum.html?action=new" class="ai-breed-link-btn is-secondary">
+                    <i class="fas fa-comments"></i> 找不到符合品種？去討論區發文請大家幫忙認親 <i class="fas fa-arrow-right"></i>
+                </a>`;
+        } else if (top && top.probability >= CONFIDENCE_LOW) {
             const focusTarget = BREED_FOCUS_MAP[top.className];
-            if (focusTarget) {
-                breedLinkWrap.innerHTML = `
-                    <a href="breeds.html?focus=${encodeURIComponent(focusTarget)}" class="ai-breed-link-btn">
-                        <i class="fas fa-book-open"></i> 查看「${escapeHtml(top.className)}」品種百科 <i class="fas fa-arrow-right"></i>
-                    </a>`;
-            } else {
-                breedLinkWrap.innerHTML = `
-                    <a href="forum.html?q=${encodeURIComponent(top.className)}" class="ai-breed-link-btn is-secondary">
+            const primaryBtn = focusTarget
+                ? `<a href="breeds.html?focus=${encodeURIComponent(focusTarget)}" class="ai-breed-link-btn">
+                        <i class="fas fa-book-open"></i> ${isUncertain ? '參考' : '查看'}「${escapeHtml(top.className)}」品種百科 <i class="fas fa-arrow-right"></i>
+                   </a>`
+                : `<a href="forum.html?q=${encodeURIComponent(top.className)}" class="ai-breed-link-btn is-secondary">
                         <i class="fas fa-comments"></i> 百科籌備中，去討論區聊聊「${escapeHtml(top.className)}」 <i class="fas fa-arrow-right"></i>
-                    </a>`;
-            }
+                   </a>`;
+            const askBtn = isUncertain
+                ? `<a href="forum.html?action=new" class="ai-breed-link-btn is-secondary" style="margin-top:6px;">
+                        <i class="fas fa-question-circle"></i> 覺得不像？去討論區詢問毛孩家長
+                   </a>`
+                : '';
+            breedLinkWrap.innerHTML = primaryBtn + askBtn;
         } else {
             breedLinkWrap.innerHTML = '';
         }
@@ -312,7 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const flip = !isMobile;
             webcam = new window.tmImage.Webcam(224, 224, flip);
 
-            // 手機優先嘗試後置鏡頭，失敗則退回預設鏡頭
             if (isMobile) {
                 try {
                     await webcam.setup({ facingMode: 'environment' });
@@ -349,7 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isWebcamRunning || !webcam) return;
         webcam.update();
 
-        // 每 220ms 更新一次辨識結果，避免文字高速閃爍影響閱讀
         if (!lastPredictTs || timestamp - lastPredictTs >= 220) {
             lastPredictTs = timestamp;
             try {
@@ -383,7 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (startWebcamBtn) startWebcamBtn.addEventListener('click', startWebcam);
     if (stopWebcamBtn) stopWebcamBtn.addEventListener('click', stopWebcam);
 
-    // 離開頁面時自動關閉鏡頭，保護隱私與電量
     window.addEventListener('beforeunload', stopWebcam);
     document.addEventListener('visibilitychange', () => {
         if (document.hidden && isWebcamRunning) stopWebcam();
