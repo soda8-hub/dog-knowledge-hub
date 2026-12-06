@@ -1823,62 +1823,24 @@ main.forum-main-container {
     }
 }
 
-/* --- B. 貼文與留言多圖網格（固定等比畫框 ＋ 柔和留白完整顯示，依張數自適應不留多餘空白） --- */
+/* --- B. 貼文單圖畫框、全裝置 IG 滑動輪播（方案 B）與留言精巧多圖 --- */
 .post-media-gallery {
     display: grid;
     gap: 8px;
     width: 100%;
-    max-width: 100%;
+    max-width: 540px;
     margin: 12px 0 12px;
 }
 
 .post-media-gallery.gallery-1 {
     grid-template-columns: 1fr;
-    max-width: 480px;
 }
 
 .post-media-gallery.gallery-1 .gallery-tile {
     width: 100%;
     aspect-ratio: 4 / 3;
-    max-height: 340px;
+    max-height: 405px;
     border-radius: 12px;
-}
-
-.post-media-gallery.gallery-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.post-media-gallery.gallery-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.post-media-gallery.gallery-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.post-media-gallery.gallery-4 .gallery-tile {
-    aspect-ratio: 16 / 10;
-}
-
-/* 5 張圖片：桌面採 6 等分網格（上 3 張各佔 2 格 ＋ 下 2 張各佔 3 格），零殘缺空格 */
-.post-media-gallery.gallery-5 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.post-media-gallery.gallery-5 .gallery-tile:nth-child(-n+3) {
-    grid-column: span 2;
-    aspect-ratio: 4 / 3;
-}
-
-.post-media-gallery.gallery-5 .gallery-tile:nth-child(n+4) {
-    grid-column: span 3;
-    aspect-ratio: 16 / 10;
-}
-
-/* 6 張以上：桌面採 3×2 滿寬整齊排列（超過 6 張於第 6 格顯示 +N） */
-.post-media-gallery.gallery-6,
-.post-media-gallery.gallery-many {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .gallery-tile {
@@ -1923,6 +1885,268 @@ main.forum-main-container {
     pointer-events: none;
 }
 
+/* IG 式單格滑動輪播（全裝置一致：左右滑動 ＋ 左右鍵 ＋ 右上角頁碼 ＋ 最多 5 顆滑動圓點膠囊） */
+.post-media-carousel {
+    width: 100%;
+    max-width: 540px;
+    margin: 12px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pmc-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 405px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f4f7f5;
+    border: 1px solid #e2ece6;
+    box-sizing: border-box;
+}
+
+.pmc-track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    outline: none;
+}
+
+.pmc-track::-webkit-scrollbar {
+    display: none;
+}
+
+.pmc-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pmc-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    pointer-events: none;
+}
+
+/* 左右切換按鈕 */
+.pmc-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(20, 42, 30, 0.56);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+    padding: 0;
+}
+
+.pmc-nav:hover {
+    background: rgba(36, 182, 87, 0.9);
+}
+
+.pmc-nav:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.pmc-nav.prev { left: 10px; }
+.pmc-nav.next { right: 10px; }
+
+/* 右上角即時張數膠囊（例如 1 / 6） */
+.pmc-counter {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(20, 42, 30, 0.68);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* 下方半透明圓點膠囊（比照首頁輪播風格，最多顯示 5 顆並隨滑動接續移動） */
+.pmc-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    line-height: 0;
+    border-radius: 999px;
+    background: rgba(20, 42, 30, 0.38);
+    backdrop-filter: blur(4px);
+    z-index: 6;
+}
+
+.pmc-dot {
+    border: none;
+    padding: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.58);
+    cursor: pointer;
+    transition: width 0.22s ease, height 0.22s ease, background-color 0.22s ease, opacity 0.22s ease;
+    flex-shrink: 0;
+}
+
+.pmc-dot.active {
+    width: 18px;
+    height: 7px;
+    border-radius: 999px;
+    background: #ffffff;
+}
+
+.pmc-dot.is-edge {
+    width: 5px;
+    height: 5px;
+    opacity: 0.72;
+}
+
+/* 方案 B：電腦版純多圖專屬下方迷你縮圖列（滑鼠可直接點跳任意張） */
+.pmc-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 1px 4px;
+    scrollbar-width: thin;
+}
+
+.pmc-thumbs::-webkit-scrollbar {
+    height: 5px;
+}
+
+.pmc-thumbs::-webkit-scrollbar-thumb {
+    background: #c8e0d1;
+    border-radius: 999px;
+}
+
+.pmc-thumb-btn {
+    flex: 0 0 auto;
+    width: 66px;
+    height: 50px;
+    padding: 0;
+    border-radius: 8px;
+    border: 2px solid #dce9e1;
+    background: #f4f7f5;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: border-color 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pmc-thumb-btn:hover {
+    opacity: 1;
+    border-color: #88c9a1;
+}
+
+.pmc-thumb-btn.active {
+    opacity: 1;
+    border-color: #24b657;
+    box-shadow: 0 2px 8px rgba(36, 182, 87, 0.25);
+    transform: translateY(-1px);
+}
+
+.pmc-thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .post-media-gallery,
+    .post-media-carousel {
+        max-width: 100%;
+    }
+
+    .post-media-gallery.gallery-1 .gallery-tile,
+    .pmc-stage {
+        max-height: 320px;
+    }
+
+    .pmc-nav {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .pmc-nav.prev { left: 8px; }
+    .pmc-nav.next { right: 8px; }
+
+    /* 手機版隱藏下方縮圖列，維持純淨 IG 體驗 */
+    .pmc-thumbs {
+        display: none;
+    }
+}
+
+/* 留言內多圖精巧網格（維持固定小畫框 ＋ 柔和留白不裁切） */
+.comment-media-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
+
+.comment-media-gallery .gallery-tile {
+    width: 132px;
+    height: 99px;
+    aspect-ratio: auto;
+    border-radius: 8px;
+}
+
+.comment-media-gallery.gallery-1 .gallery-tile {
+    width: 220px;
+    max-width: 100%;
+    height: 165px;
+}
+
+.comment-media-gallery .gallery-more-overlay {
+    font-size: 18px;
+}
+
 @media (max-width: 768px) {
     .post-media-gallery {
         gap: 6px;
@@ -1962,29 +2186,57 @@ main.forum-main-container {
     }
 }
 
-/* 留言內多圖精巧網格（同步固定畫框 ＋ 柔和留白不裁切） */
+/* 留言內多圖精巧網格（桌機／手機統一單排等寬畫框 ＋ 柔和留白不裁切，徹底消除手機第 3 張掉行落單） */
 .comment-media-gallery {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 6px;
+    width: 100%;
     margin: 6px 0 8px;
 }
 
-.comment-media-gallery .gallery-tile {
-    width: 132px;
-    height: 99px;
-    aspect-ratio: auto;
-    border-radius: 8px;
+.comment-media-gallery.gallery-1 {
+    grid-template-columns: 1fr;
+    max-width: 220px;
 }
 
-.comment-media-gallery.gallery-1 .gallery-tile {
-    width: 220px;
-    max-width: 100%;
-    height: 165px;
+.comment-media-gallery.gallery-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 274px;
+}
+
+.comment-media-gallery.gallery-3,
+.comment-media-gallery.gallery-many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 414px;
+}
+
+.comment-media-gallery .gallery-tile {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
 }
 
 .comment-media-gallery .gallery-more-overlay {
     font-size: 18px;
+}
+
+@media (max-width: 600px) {
+    .comment-media-gallery.gallery-2,
+    .comment-media-gallery.gallery-3,
+    .comment-media-gallery.gallery-many {
+        max-width: 100%;
+    }
+
+    /* 手機窄螢幕 3 格並排改為 1:1 方格，維持單排工整且人像／毛孩更清晰 */
+    .comment-media-gallery.gallery-3 .gallery-tile,
+    .comment-media-gallery.gallery-many .gallery-tile {
+        aspect-ratio: 1 / 1;
+    }
+
+    .comment-media-gallery .gallery-more-overlay {
+        font-size: 16px;
+    }
 }
 
 /* 發文／留言多圖上傳預覽格（含順序編號） */
@@ -2732,7 +2984,7 @@ main.forum-main-container {
     display: none !important;
 }
 
-/* 單圖＋單連結（剛好兩者）：桌面左右滿寬並排切齊、圖片完整留白不裁切；手機自動上下堆疊 */
+/* 圖文（單圖或任意多圖輪播）＋ 外部連結：桌面左右並排且上下邊緣完全等高切齊、手機自動上下堆疊 */
 .post-media-duo {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2750,6 +3002,7 @@ main.forum-main-container {
 }
 
 .post-media-duo .post-media-gallery,
+.post-media-duo .post-media-carousel,
 .post-media-duo .media-link-card,
 .post-media-duo .inline-embed-shell,
 .post-media-duo .video-external-card {
@@ -2757,19 +3010,22 @@ main.forum-main-container {
     margin: 0;
 }
 
-/* 桌面端：左側單圖框與右側縮圖卡片完全等高切齊，高度由右側 16:9 縮圖＋文字自然決定、絕不拉出大空白 */
+/* 桌面端：左側單圖或多圖輪播與右側連結預覽卡完全等高切齊，展開播放器後自動恢復自然比例 */
 @media (min-width: 769px) {
     .post-media-duo:has(.media-link-card) {
         align-items: stretch;
     }
 
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 {
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1,
+    .post-media-duo:has(.media-link-card) .post-media-carousel {
         flex: 1;
         height: 100%;
     }
 
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 .gallery-tile {
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 .gallery-tile,
+    .post-media-duo:has(.media-link-card) .pmc-stage {
         position: relative;
+        flex: 1;
         height: 100%;
         min-height: 220px;
         max-height: none;
@@ -2791,52 +3047,6 @@ main.forum-main-container {
     }
 }
 
-/* 多張圖片＋外部連結：上方滿寬依張數排列、下方精巧橫式連結卡（徹底避免左高右空或互相擠壓） */
-.post-media-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    margin: 12px 0 12px;
-}
-
-.post-media-stack .post-media-gallery,
-.post-media-stack .media-link-card,
-.post-media-stack .video-external-card,
-.post-media-stack .inline-embed-shell {
-    margin: 0;
-}
-
-.media-link-card.is-row-card {
-    flex-direction: row;
-    align-items: stretch;
-    max-width: 100%;
-}
-
-.media-link-card.is-row-card .media-link-thumb {
-    width: 210px;
-    aspect-ratio: 16 / 9;
-    flex-shrink: 0;
-}
-
-.media-link-card.is-row-card .media-link-info {
-    flex: 1;
-    padding: 10px 14px;
-    border-top: none;
-    border-left: 1px solid #e3ece6;
-    justify-content: center;
-    gap: 4px;
-}
-
-.media-link-card.is-row-card .media-link-title {
-    font-size: 13.5px;
-    -webkit-line-clamp: 2;
-}
-
-.video-external-card.is-row-card {
-    max-width: 100%;
-}
-
 @media (max-width: 768px) {
     .post-media-duo {
         grid-template-columns: 1fr;
@@ -2846,26 +3056,6 @@ main.forum-main-container {
 
     .forum-control-bar.is-compact-sticky {
         padding: 8px 12px !important;
-    }
-}
-
-@media (max-width: 600px) {
-    .media-link-card.is-row-card {
-        flex-direction: column;
-    }
-
-    .media-link-card.is-row-card .media-link-thumb {
-        width: 100%;
-    }
-
-    .media-link-card.is-row-card .media-link-info {
-        border-left: none;
-        border-top: 1px solid #e3ece6;
-        padding: 8px 11px;
-    }
-
-    .media-link-card.is-row-card .media-link-title {
-        font-size: 12.5px;
     }
 }
 
@@ -2882,5 +3072,41 @@ main.forum-main-container {
         font-size: 13px;
         white-space: normal;
         line-height: 1.45;
+    }
+}
+
+/* 手機版留言區細節一致化：時間不從中腰斬換行、排序膠囊列均分對齊 */
+.post-time {
+    white-space: nowrap;
+}
+
+.comment-header {
+    align-items: flex-start;
+}
+
+.comment-header > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-width: 0;
+}
+
+.comment-header .post-time {
+    margin-left: 0 !important;
+}
+
+@media (max-width: 600px) {
+    .comment-sort-pills {
+        width: 100%;
+        justify-content: space-between;
+        box-sizing: border-box;
+    }
+
+    .comment-sort-pill {
+        flex: 1;
+        justify-content: center;
+        padding: 5px 4px;
+        font-size: 11.5px;
     }
 }
