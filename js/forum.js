@@ -1,8 +1,8 @@
 // =========================================================
 // 毛孩交流討論區核心引擎 (js/forum.js)
-// 涵蓋：WebP 自動轉檔、多圖上傳(最多20張)、多圖燈箱(右上角順序標示＋滑動)、
-//       外部連結縮圖與站內展開播放器(YT/Drive/Vimeo/IG/TikTok/FB/X/Threads/影片檔)、
-//       圖文＋連結左右並排、全裝置下滑縮小吸頂列、留言預設預覽/隱藏/排序/3px枝線、
+// 涵蓋：WebP 自動轉檔、多圖上傳(最多20張)、全裝置 IG 滑動輪播(5 顆動態圓點＋桌機縮圖列)、
+//       多圖燈箱(右上角順序標示＋滑動)、外部連結縮圖與站內展開播放器(YT/Drive/Vimeo/IG/TikTok/FB/X/Threads/影片檔)、
+//       圖文＋連結左右等高並排、全裝置下滑縮小吸頂列、留言預設預覽/隱藏/排序/3px枝線、
 //       智慧刪除、個人足跡、懸浮回到頂端、智慧重整回頂端(僅異常卡頓保留原位)
 // =========================================================
 
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxCounter = $('lightboxCounter');
 
     // =========================================================
-    // 1. 通用工具：XSS 防護、觸控偵測、多圖解析、外部連結縮圖與站內播放器
+    // 1. 通用工具：XSS 防護、觸控偵測、IG 滑動輪播、外部連結縮圖與站內播放器
     // =========================================================
     function escapeHtml(str) {
         if (!str) return '';
@@ -256,22 +256,140 @@ document.addEventListener('DOMContentLoaded', () => {
         try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return '外部連結'; }
     }
 
-    function renderImageGalleryHtml(urls, isComment = false) {
+    function buildCarouselDotsHtml(total, currentIdx = 0) {
+        if (total <= 1) return '';
+        const maxDots = 5;
+        let start = 0;
+        let end = total - 1;
+        if (total > maxDots) {
+            start = Math.max(0, Math.min(currentIdx - 2, total - maxDots));
+            end = start + maxDots - 1;
+        }
+        let html = '';
+        for (let i = start; i <= end; i++) {
+            const isActive = i === currentIdx;
+            const isEdge = total > maxDots && ((i === start && start > 0) || (i === end && end < total - 1));
+            const cls = `pmc-dot${isActive ? ' active' : ''}${isEdge && !isActive ? ' is-edge' : ''}`;
+            html += `<button type="button" class="${cls}" data-index="${i}" aria-label="第 ${i + 1} 張"${isActive ? ' aria-current="true"' : ''}></button>`;
+        }
+        return html;
+    }
+
+    function syncCarouselUI(carousel, idx) {
+        if (!carousel) return;
+        const total = parseInt(carousel.dataset.total || '1', 10);
+        const safeIdx = Math.max(0, Math.min(idx, total - 1));
+        carousel.dataset.current = String(safeIdx);
+
+        const counter = carousel.querySelector('.pmc-counter');
+        if (counter) counter.textContent = `${safeIdx + 1} / ${total}`;
+
+        const prevBtn = carousel.querySelector('.pmc-nav.prev');
+        const nextBtn = carousel.querySelector('.pmc-nav.next');
+        if (prevBtn) prevBtn.style.display = safeIdx > 0 ? 'inline-flex' : 'none';
+        if (nextBtn) nextBtn.style.display = safeIdx < total - 1 ? 'inline-flex' : 'none';
+
+        const dotsWrap = carousel.querySelector('.pmc-dots');
+        if (dotsWrap) dotsWrap.innerHTML = buildCarouselDotsHtml(total, safeIdx);
+
+        const thumbsBar = carousel.querySelector('.pmc-thumbs');
+        if (thumbsBar) {
+            const thumbs = thumbsBar.querySelectorAll('.pmc-thumb-btn');
+            thumbs.forEach((btn, i) => btn.classList.toggle('active', i === safeIdx));
+            const activeThumb = thumbs[safeIdx];
+            if (activeThumb) {
+                const targetLeft = activeThumb.offsetLeft - (thumbsBar.clientWidth - activeThumb.offsetWidth) / 2;
+                thumbsBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+            }
+        }
+    }
+
+    function goToCarouselSlide(carousel, targetIdx) {
+        if (!carousel) return;
+        const total = parseInt(carousel.dataset.total || '1', 10);
+        const safeIdx = Math.max(0, Math.min(targetIdx, total - 1));
+        const track = carousel.querySelector('.pmc-track');
+        if (track && track.clientWidth > 0) {
+            track.scrollTo({ left: safeIdx * track.clientWidth, behavior: 'smooth' });
+        }
+        syncCarouselUI(carousel, safeIdx);
+    }
+
+    function bindPostCarousels() {
+        postsContainer.querySelectorAll('.post-media-carousel .pmc-track').forEach(track => {
+            if (track.dataset.carouselBound) return;
+            track.dataset.carouselBound = '1';
+            const carousel = track.closest('.post-media-carousel');
+            let rafId = null;
+            track.addEventListener('scroll', () => {
+                if (rafId) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    if (!track.clientWidth) return;
+                    const idx = Math.round(track.scrollLeft / track.clientWidth);
+                    if (String(idx) !== carousel.dataset.current) {
+                        syncCarouselUI(carousel, idx);
+                    }
+                });
+            }, { passive: true });
+        });
+    }
+
+    function renderImageGalleryHtml(urls, isComment = false, showThumbs = true) {
         if (!urls || urls.length === 0) return '';
         const total = urls.length;
-        const maxVisible = isComment ? 3 : 6;
-        const shown = urls.slice(0, maxVisible);
-        const remaining = total - maxVisible;
-        const countClass = total <= 6 ? `gallery-${total}` : 'gallery-many';
-        const wrapClass = isComment ? `comment-media-gallery ${countClass}` : `post-media-gallery ${countClass}`;
-        return `
-            <div class="${wrapClass}" data-gallery="${escapeHtml(JSON.stringify(urls))}">
-                ${shown.map((url, idx) => `
-                    <div class="gallery-tile zoomable-tile" data-index="${idx}">
-                        <img src="${escapeHtml(url)}" alt="附圖 ${idx + 1}" loading="lazy">
-                        ${remaining > 0 && idx === maxVisible - 1 ? `<div class="gallery-more-overlay">+${remaining}</div>` : ''}
+
+        // 留言附圖維持精巧橫排小縮圖（最多顯示 3 張 ＋ +N 遮罩）
+        if (isComment) {
+            const maxVisible = 3;
+            const shown = urls.slice(0, maxVisible);
+            const remaining = total - maxVisible;
+            const countClass = total <= 3 ? `gallery-${total}` : 'gallery-many';
+            return `
+                <div class="comment-media-gallery ${countClass}" data-gallery="${escapeHtml(JSON.stringify(urls))}">
+                    ${shown.map((url, idx) => `
+                        <div class="gallery-tile zoomable-tile" data-index="${idx}">
+                            <img src="${escapeHtml(url)}" alt="附圖 ${idx + 1}" loading="lazy">
+                            ${remaining > 0 && idx === maxVisible - 1 ? `<div class="gallery-more-overlay">+${remaining}</div>` : ''}
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+
+        // 貼文單圖：固定比例畫框 ＋ 柔和留白不裁切
+        if (total === 1) {
+            return `
+                <div class="post-media-gallery gallery-1" data-gallery="${escapeHtml(JSON.stringify(urls))}">
+                    <div class="gallery-tile zoomable-tile" data-index="0">
+                        <img src="${escapeHtml(urls[0])}" alt="附圖 1" loading="lazy">
                     </div>
-                `).join('')}
+                </div>`;
+        }
+
+        // 貼文多圖（方案 B）：全裝置 IG 單格滑動輪播 ＋ 左右切換鍵 ＋ 最多 5 顆滑動圓點膠囊 ＋ 桌機純多圖下方迷你縮圖列
+        return `
+            <div class="post-media-carousel${showThumbs ? ' has-thumbs' : ''}" data-gallery="${escapeHtml(JSON.stringify(urls))}" data-total="${total}" data-current="0">
+                <div class="pmc-stage">
+                    <div class="pmc-track" tabindex="0" aria-label="貼文多圖輪播，共 ${total} 張">
+                        ${urls.map((url, idx) => `
+                            <div class="pmc-slide zoomable-tile" data-index="${idx}">
+                                <img src="${escapeHtml(url)}" alt="附圖 ${idx + 1}" loading="lazy" draggable="false">
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button type="button" class="pmc-nav prev" aria-label="上一張" style="display: none;"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" class="pmc-nav next" aria-label="下一張"><i class="fas fa-chevron-right"></i></button>
+                    <span class="pmc-counter">1 / ${total}</span>
+                    <div class="pmc-dots" role="tablist" aria-label="圖片頁碼">${buildCarouselDotsHtml(total, 0)}</div>
+                </div>
+                ${showThumbs ? `
+                    <div class="pmc-thumbs" role="listbox" aria-label="快速切換圖片縮圖">
+                        ${urls.map((url, idx) => `
+                            <button type="button" class="pmc-thumb-btn${idx === 0 ? ' active' : ''}" data-index="${idx}" aria-label="切換至第 ${idx + 1} 張">
+                                <img src="${escapeHtml(url)}" alt="縮圖 ${idx + 1}" loading="lazy" draggable="false">
+                            </button>
+                        `).join('')}
+                    </div>` : ''}
             </div>`;
     }
 
@@ -379,16 +497,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
     }
 
-    function renderVideoBlock(rawUrl, layoutMode = false) {
+    function renderVideoBlock(rawUrl, isCompact = false) {
         if (!rawUrl || !isSafeHttpUrl(rawUrl)) return '';
         const url = rawUrl.trim();
-        const compact = layoutMode === 'row'
-            ? ' is-compact is-row-card'
-            : (layoutMode ? ' is-compact' : '');
+        const compact = isCompact ? ' is-compact' : '';
         const cached = getCachedPreview(url);
         const host = getUrlHostname(url);
         const cachedImg = (cached && cached.image && isSafeHttpUrl(cached.image)) ? cached.image : '';
-        
+
         // 1. YouTube / Shorts
         const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
         if (yt && yt[1]) {
@@ -503,7 +619,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 previewUrl: url,
                 thumbUrl: cachedImg,
                 providerGlyph: '𝕏',
-                providerName: ' (Twitter)',
+                providerName: '(Twitter)',
                 title: (cached && cached.title) || 'X 貼文／影片（點擊站內展開）',
                 sub: '點擊展開站內貼文與播放器'
             });
@@ -636,7 +752,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     card.href = url;
                     card.target = '_blank';
                     card.rel = 'noopener noreferrer';
-                    card.className = `media-link-card is-external${el.classList.contains('is-compact') ? ' is-compact' : ''}${el.classList.contains('is-row-card') ? ' is-row-card' : ''}`;
+                    card.className = `media-link-card is-external${el.classList.contains('is-compact') ? ' is-compact' : ''}`;
                     card.innerHTML = `
                         <div class="media-link-thumb">
                             <img src="${escapeHtml(meta.image)}" alt="連結縮圖" loading="lazy" onerror="this.closest('.media-link-thumb').style.display='none'">
@@ -847,6 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         postsContainer.innerHTML = list.map(renderPostCardHtml).join('');
+        bindPostCarousels();
         hydrateExternalLinkPreviews();
     }
 
@@ -862,24 +979,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ? '<i class="fas fa-user-secret" title="完全匿名發佈"></i>'
             : (post.author_has_pet ? '<i class="fas fa-paw" title="毛孩家長"></i>' : '<i class="fas fa-seedling" title="準備養狗"></i>');
         const postImages = parseImageUrls(post.image_url);
-        const hasVideo = Boolean(post.video_url);
+        const hasBoth = postImages.length > 0 && Boolean(post.video_url);
 
-        let mediaHtml = '';
-        if (postImages.length === 1 && hasVideo) {
-            // 剛好 1 張圖 ＋ 1 個外部連結：桌面左右並排切齊、手機上下堆疊
-            mediaHtml = `<div class="post-media-duo">
-                <div class="post-media-duo-col">${renderImageGalleryHtml(postImages, false)}</div>
-                <div class="post-media-duo-col">${renderVideoBlock(post.video_url, true)}</div>
-            </div>`;
-        } else if (postImages.length >= 2 && hasVideo) {
-            // 多張圖 ＋ 1 個外部連結：上方依張數自適應滿寬網格、下方精巧橫式連結卡（避免擠壓或拉出大片空白）
-            mediaHtml = `<div class="post-media-stack">
-                ${renderImageGalleryHtml(postImages, false)}
-                ${renderVideoBlock(post.video_url, 'row')}
-            </div>`;
-        } else {
-            mediaHtml = `${renderImageGalleryHtml(postImages, false)}${hasVideo ? renderVideoBlock(post.video_url, false) : ''}`;
-        }
+        const mediaHtml = hasBoth
+            ? `<div class="post-media-duo">
+                   <div class="post-media-duo-col">${renderImageGalleryHtml(postImages, false, false)}</div>
+                   <div class="post-media-duo-col">${renderVideoBlock(post.video_url, true)}</div>
+               </div>`
+            : `${renderImageGalleryHtml(postImages, false, true)}${post.video_url ? renderVideoBlock(post.video_url, false) : ''}`;
 
         if (post.is_deleted) {
             return `
@@ -1198,6 +1305,31 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // 貼文 IG 輪播控制（左右切換鍵、圓點、下方縮圖）
+        const pmcNav = e.target.closest('.pmc-nav');
+        if (pmcNav) {
+            const carousel = pmcNav.closest('.post-media-carousel');
+            if (carousel) {
+                const cur = parseInt(carousel.dataset.current || '0', 10);
+                goToCarouselSlide(carousel, cur + (pmcNav.classList.contains('next') ? 1 : -1));
+            }
+            return;
+        }
+
+        const pmcDot = e.target.closest('.pmc-dot');
+        if (pmcDot) {
+            const carousel = pmcDot.closest('.post-media-carousel');
+            if (carousel) goToCarouselSlide(carousel, parseInt(pmcDot.dataset.index || '0', 10));
+            return;
+        }
+
+        const pmcThumb = e.target.closest('.pmc-thumb-btn');
+        if (pmcThumb) {
+            const carousel = pmcThumb.closest('.post-media-carousel');
+            if (carousel) goToCarouselSlide(carousel, parseInt(pmcThumb.dataset.index || '0', 10));
+            return;
+        }
+
         const tile = e.target.closest('.zoomable-tile');
         if (tile) {
             const gal = tile.closest('[data-gallery]');
@@ -1373,6 +1505,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     postsContainer.addEventListener('keydown', (e) => {
+        const pmcTrack = e.target.closest('.pmc-track');
+        if (pmcTrack && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+            e.preventDefault();
+            const carousel = pmcTrack.closest('.post-media-carousel');
+            if (carousel) {
+                const cur = parseInt(carousel.dataset.current || '0', 10);
+                goToCarouselSlide(carousel, cur + (e.key === 'ArrowRight' ? 1 : -1));
+            }
+            return;
+        }
         const cardBtn = e.target.closest('.media-link-card[role="button"]');
         if (cardBtn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cardBtn.click(); return; }
         if (isTouchOrMobileDevice() || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
