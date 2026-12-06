@@ -1823,81 +1823,89 @@ main.forum-main-container {
     }
 }
 
-/* --- B. 貼文與留言多圖網格 (寬度統一為 480px，與外部連結卡完全切齊且不過大) --- */
+/* --- B. 貼文與留言多圖網格（固定等比畫框 ＋ 柔和留白完整顯示，依張數自適應不留多餘空白） --- */
 .post-media-gallery {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
-    max-width: 480px;
+    max-width: 100%;
     margin: 12px 0 12px;
-    border-radius: 12px;
-    overflow: hidden;
 }
 
 .post-media-gallery.gallery-1 {
     grid-template-columns: 1fr;
+    max-width: 480px;
 }
 
 .post-media-gallery.gallery-1 .gallery-tile {
     width: 100%;
-    max-height: 360px;
-    aspect-ratio: auto;
-    border: 1px solid #e2e8f0;
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
     border-radius: 12px;
-    background: #f8fafc;
-}
-
-.post-media-gallery.gallery-1 .gallery-tile img {
-    width: 100%;
-    max-height: 360px;
-    height: auto;
-    object-fit: contain;
-    display: block;
 }
 
 .post-media-gallery.gallery-2 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .post-media-gallery.gallery-3 {
-    grid-template-columns: 1.35fr 1fr;
-    grid-template-rows: repeat(2, 145px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.post-media-gallery.gallery-3 .gallery-tile:first-child {
-    grid-row: 1 / 3;
-    height: 100%;
+.post-media-gallery.gallery-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.post-media-gallery.gallery-4,
+.post-media-gallery.gallery-4 .gallery-tile {
+    aspect-ratio: 16 / 10;
+}
+
+/* 5 張圖片：桌面採 6 等分網格（上 3 張各佔 2 格 ＋ 下 2 張各佔 3 格），零殘缺空格 */
+.post-media-gallery.gallery-5 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.post-media-gallery.gallery-5 .gallery-tile:nth-child(-n+3) {
+    grid-column: span 2;
+    aspect-ratio: 4 / 3;
+}
+
+.post-media-gallery.gallery-5 .gallery-tile:nth-child(n+4) {
+    grid-column: span 3;
+    aspect-ratio: 16 / 10;
+}
+
+/* 6 張以上：桌面採 3×2 滿寬整齊排列（超過 6 張於第 6 格顯示 +N） */
+.post-media-gallery.gallery-6,
 .post-media-gallery.gallery-many {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .gallery-tile {
     position: relative;
     overflow: hidden;
     border-radius: 10px;
-    background: #f1f5f9;
+    background: #f4f7f5;
+    border: 1px solid #e2ece6;
     cursor: zoom-in;
     aspect-ratio: 4 / 3;
-}
-
-.post-media-gallery.gallery-3 .gallery-tile {
-    aspect-ratio: auto;
-    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .gallery-tile img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
     transition: transform 0.25s ease;
 }
 
 .gallery-tile:hover img {
-    transform: scale(1.03);
+    transform: scale(1.02);
 }
 
 .gallery-more-overlay {
@@ -1915,7 +1923,46 @@ main.forum-main-container {
     pointer-events: none;
 }
 
-/* 留言內多圖精巧網格 */
+@media (max-width: 768px) {
+    .post-media-gallery {
+        gap: 6px;
+    }
+
+    .post-media-gallery.gallery-1 {
+        max-width: 100%;
+    }
+
+    .post-media-gallery.gallery-1 .gallery-tile {
+        aspect-ratio: 4 / 3;
+        max-height: 290px;
+    }
+
+    /* 手機窄螢幕（<= 768px）：統一 2 欄易讀排版；奇數張（3／5 張）首張滿寬跨 2 欄，零空格 */
+    .post-media-gallery.gallery-3,
+    .post-media-gallery.gallery-4,
+    .post-media-gallery.gallery-5,
+    .post-media-gallery.gallery-6,
+    .post-media-gallery.gallery-many {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .post-media-gallery.gallery-4 .gallery-tile {
+        aspect-ratio: 4 / 3;
+    }
+
+    .post-media-gallery.gallery-3 .gallery-tile:first-child,
+    .post-media-gallery.gallery-5 .gallery-tile:first-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 10;
+    }
+
+    .post-media-gallery.gallery-5 .gallery-tile:nth-child(n+2) {
+        grid-column: auto;
+        aspect-ratio: 4 / 3;
+    }
+}
+
+/* 留言內多圖精巧網格（同步固定畫框 ＋ 柔和留白不裁切） */
 .comment-media-gallery {
     display: flex;
     flex-wrap: wrap;
@@ -1924,25 +1971,16 @@ main.forum-main-container {
 }
 
 .comment-media-gallery .gallery-tile {
-    width: 128px;
-    height: 96px;
+    width: 132px;
+    height: 99px;
     aspect-ratio: auto;
-    border: 1px solid #e2e8f0;
     border-radius: 8px;
 }
 
 .comment-media-gallery.gallery-1 .gallery-tile {
-    width: auto;
-    max-width: 240px;
-    height: auto;
-    max-height: 190px;
-}
-
-.comment-media-gallery.gallery-1 .gallery-tile img {
-    width: auto;
-    max-width: 240px;
-    max-height: 190px;
-    object-fit: contain;
+    width: 220px;
+    max-width: 100%;
+    height: 165px;
 }
 
 .comment-media-gallery .gallery-more-overlay {
@@ -2694,14 +2732,14 @@ main.forum-main-container {
     display: none !important;
 }
 
-/* 圖文與外部連結同時存在：桌面左右並排且上下邊緣精準切齊、手機自動上下堆疊 */
+/* 單圖＋單連結（剛好兩者）：桌面左右滿寬並排切齊、圖片完整留白不裁切；手機自動上下堆疊 */
 .post-media-duo {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
     align-items: start;
     width: 100%;
-    max-width: 780px;
+    max-width: 100%;
     margin: 12px 0 12px;
 }
 
@@ -2719,28 +2757,13 @@ main.forum-main-container {
     margin: 0;
 }
 
-.post-media-duo .post-media-gallery.gallery-1 .gallery-tile,
-.post-media-duo .post-media-gallery.gallery-1 .gallery-tile img {
-    max-height: 290px;
-}
-
-/* 桌面端：左側圖片與右側縮圖預覽卡並排時，強制同高切齊上下邊緣（展開播放器時自動恢復自然高度） */
+/* 桌面端：左側單圖框與右側縮圖卡片完全等高切齊，高度由右側 16:9 縮圖＋文字自然決定、絕不拉出大空白 */
 @media (min-width: 769px) {
     .post-media-duo:has(.media-link-card) {
         align-items: stretch;
     }
 
-    .post-media-duo:has(.media-link-card) .media-link-card {
-        flex: 1;
-        height: 100%;
-    }
-
-    .post-media-duo:has(.media-link-card) .media-link-info {
-        flex: 1;
-        justify-content: center;
-    }
-
-    .post-media-duo:has(.media-link-card) .post-media-gallery {
+    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 {
         flex: 1;
         height: 100%;
     }
@@ -2748,7 +2771,7 @@ main.forum-main-container {
     .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-1 .gallery-tile {
         position: relative;
         height: 100%;
-        min-height: 240px;
+        min-height: 220px;
         max-height: none;
         aspect-ratio: auto;
     }
@@ -2759,36 +2782,90 @@ main.forum-main-container {
         width: 100%;
         height: 100%;
         max-height: none;
-        object-fit: cover;
+        object-fit: contain;
         object-position: center;
     }
 
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-2,
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-3,
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-4,
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-many {
-        grid-auto-rows: 1fr;
-    }
-
-    .post-media-duo:has(.media-link-card) .post-media-gallery.gallery-3 {
-        grid-template-rows: repeat(2, 1fr);
-    }
-
-    .post-media-duo:has(.media-link-card) .post-media-gallery:not(.gallery-1) .gallery-tile {
-        aspect-ratio: auto;
+    .post-media-duo:has(.media-link-card) .media-link-card {
         height: 100%;
     }
+}
+
+/* 多張圖片＋外部連結：上方滿寬依張數排列、下方精巧橫式連結卡（徹底避免左高右空或互相擠壓） */
+.post-media-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin: 12px 0 12px;
+}
+
+.post-media-stack .post-media-gallery,
+.post-media-stack .media-link-card,
+.post-media-stack .video-external-card,
+.post-media-stack .inline-embed-shell {
+    margin: 0;
+}
+
+.media-link-card.is-row-card {
+    flex-direction: row;
+    align-items: stretch;
+    max-width: 100%;
+}
+
+.media-link-card.is-row-card .media-link-thumb {
+    width: 210px;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+}
+
+.media-link-card.is-row-card .media-link-info {
+    flex: 1;
+    padding: 10px 14px;
+    border-top: none;
+    border-left: 1px solid #e3ece6;
+    justify-content: center;
+    gap: 4px;
+}
+
+.media-link-card.is-row-card .media-link-title {
+    font-size: 13.5px;
+    -webkit-line-clamp: 2;
+}
+
+.video-external-card.is-row-card {
+    max-width: 100%;
 }
 
 @media (max-width: 768px) {
     .post-media-duo {
         grid-template-columns: 1fr;
         gap: 10px;
-        max-width: 480px;
+        max-width: 100%;
     }
 
     .forum-control-bar.is-compact-sticky {
         padding: 8px 12px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .media-link-card.is-row-card {
+        flex-direction: column;
+    }
+
+    .media-link-card.is-row-card .media-link-thumb {
+        width: 100%;
+    }
+
+    .media-link-card.is-row-card .media-link-info {
+        border-left: none;
+        border-top: 1px solid #e3ece6;
+        padding: 8px 11px;
+    }
+
+    .media-link-card.is-row-card .media-link-title {
+        font-size: 12.5px;
     }
 }
 
