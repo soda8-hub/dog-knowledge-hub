@@ -2671,3 +2671,153 @@ main.forum-main-container {
 .comment-video-wrap .inline-embed-shell.is-social .video-embed-container.is-controlled {
     height: 460px;
 }
+
+/* =========================================================
+   全裝置討論區下滑自動縮小固定吸頂列（電腦版與手機版同步生效）
+   ========================================================= */
+.forum-control-bar {
+    transition: padding 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
+}
+
+.forum-control-bar.is-compact-sticky {
+    padding: 8px 20px !important;
+    margin-bottom: 16px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1) !important;
+}
+
+.forum-control-bar.is-compact-sticky .forum-control-inner {
+    gap: 8px;
+}
+
+.forum-control-bar.is-compact-sticky .forum-search-box {
+    padding: 2px 5px 2px 12px;
+    border-radius: 12px;
+}
+
+.forum-control-bar.is-compact-sticky #forumSearchInput {
+    padding: 6px 4px;
+    font-size: 14px;
+}
+
+.forum-control-bar.is-compact-sticky .forum-search-submit {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.forum-control-bar.is-compact-sticky .forum-filter-toggle-btn {
+    display: inline-flex;
+}
+
+.forum-control-bar.is-compact-sticky:not(.is-filter-expanded) .forum-filter-sort-row,
+.forum-control-bar.is-compact-sticky:not(.is-filter-expanded) #forumCustomDateRow {
+    display: none !important;
+}
+
+/* --- 圖文與外部連結同時存在：桌面左右並排、手機自動上下堆疊 --- */
+.post-media-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    width: 100%;
+    max-width: 780px;
+    margin: 12px 0 12px;
+}
+
+.post-media-duo-col {
+    min-width: 0;
+}
+
+.post-media-duo .post-media-gallery,
+.post-media-duo .media-link-card,
+.post-media-duo .inline-embed-shell,
+.post-media-duo .video-external-card {
+    max-width: 100%;
+    margin: 0;
+}
+
+.post-media-duo .post-media-gallery.gallery-1 .gallery-tile,
+.post-media-duo .post-media-gallery.gallery-1 .gallery-tile img {
+    max-height: 290px;
+}
+
+@media (max-width: 768px) {
+    .post-media-duo {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        max-width: 480px;
+    }
+
+    .forum-control-bar.is-compact-sticky {
+        padding: 8px 12px !important;
+    }
+}
+
+/* --- 修正 YouTube 縮圖裁切（標準 16:9）與精巧下方文字說明 --- */
+.media-link-thumb,
+.media-link-card.is-compact .media-link-thumb {
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+}
+
+.media-link-thumb img {
+    object-fit: cover;
+    object-position: center;
+}
+
+.media-link-card.is-external .media-link-thumb img {
+    object-fit: contain;
+}
+
+.media-link-info {
+    padding: 7px 11px !important;
+    gap: 2px !important;
+}
+
+.media-link-provider {
+    font-size: 10.5px !important;
+    line-height: 1.25;
+}
+
+.media-link-title {
+    font-size: 12.5px !important;
+    line-height: 1.38 !important;
+}
+
+.media-link-sub {
+    font-size: 11px !important;
+    line-height: 1.25;
+}
+
+.media-link-card.is-compact .media-link-info {
+    padding: 6px 10px !important;
+}
+
+.media-link-card.is-compact .media-link-title {
+    font-size: 12px !important;
+    -webkit-line-clamp: 1;
+}
+
+.comment-video-wrap .media-link-card,
+.comment-video-wrap .video-embed-container.is-controlled {
+    max-width: 320px;
+}
+
+/* --- 手機版討論區留言框與搜尋框預設文字完整顯示 --- */
+@media (max-width: 600px) {
+    .comment-textarea,
+    .comment-video-input {
+        font-size: 14px !important;
+    }
+
+    .comment-textarea::placeholder,
+    .comment-video-input::placeholder,
+    #forumSearchInput::placeholder {
+        font-size: 13px;
+        white-space: normal;
+        line-height: 1.45;
+    }
+}
