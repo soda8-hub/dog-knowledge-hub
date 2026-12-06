@@ -23,7 +23,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const authPassword = document.getElementById('authPassword');
     const togglePassword = document.getElementById('togglePassword');
     const sendCodeBtn = document.getElementById('sendCodeBtn');
-    const forgotPasswordBtn = document.getElementById('forgotPasswordBtn'); 
+    const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+    const authPrivacyBox = document.getElementById('authPrivacyBox');
+    const authPrivacyTour = document.getElementById('authPrivacyTour');
+    const authPrivacyCompact = document.getElementById('authPrivacyCompact');
+    const replayPrivacyTourBtn = document.getElementById('replayPrivacyTourBtn');
+    const privacyDogTabs = document.querySelectorAll('#privacyDogTabs .privacy-dog-tab');
+    const privacyLangBtns = document.querySelectorAll('#authPrivacyBox .privacy-lang-btn');
+    const privacyStageCard = document.getElementById('privacyStageCard');
+    const privacyPawSlots = document.querySelectorAll('#privacyPawStamps .paw-stamp-slot');
+    const privacyPawCount = document.getElementById('privacyPawCount');
+    const authPrivacyCheck = document.getElementById('authPrivacyCheck');
+    const authPrivacyCheckText = document.getElementById('authPrivacyCheckText');
+    const authPrivacyError = document.getElementById('authPrivacyError');
     
     const otpCode = document.getElementById('otpCode');
     const verifyLoginBtn = document.getElementById('verifyLoginBtn');
@@ -304,13 +316,223 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 5. Enter 鍵觸發送出功能
+    // 5. 互動式知情權導覽（方案一：狗狗圖示集腳印 ＋ 白話／正式條文 ＋ localStorage 記憶）
     // ==========================================
+    const PRIVACY_TOUR_KEY = 'doghub_privacy_tour_done';
+    const PRIVACY_TOPICS = {
+        email: {
+            icon: 'fas fa-dog',
+            colorClass: 'tone-email',
+            plainTitle: '狗狗守門員幫你藏好信箱！',
+            plainBody: 'Email 只用來確認「是你本人登入」和找回密碼，討論區絕對不會公開你的信箱，網友只會看到你取的暱稱或完全匿名！',
+            formalTitle: '一、蒐集目的與公開範圍',
+            formalBody: '您的電子郵件與加密密碼僅用於會員身分驗證與帳號安全管理。本平台於討論區僅呈現自訂暱稱或匿名代稱，絕不對第三方或一般訪客揭露您的真實信箱。'
+        },
+        photo: {
+            icon: 'fas fa-bone',
+            colorClass: 'tone-photo',
+            plainTitle: '毛孩美照安心分享不亂用！',
+            plainBody: '討論區上傳的附圖會自動壓縮，只用來展示在你的貼文裡；首頁的 AI 狗狗品種辨識更是全程在你的瀏覽器本機運算，不會偷存照片！',
+            formalTitle: '二、圖片與影像資料處理方式',
+            formalBody: '您於討論區主動上傳之圖片將轉換為 WebP 格式儲存並僅用於貼文呈現；首頁 AI 犬種圖像辨識模型於使用者瀏覽器端執行即時推論，不會將辨識照片上傳至伺服器留存。'
+        },
+        delete: {
+            icon: 'fas fa-paw',
+            colorClass: 'tone-delete',
+            plainTitle: '隨時改資料、一鍵說掰掰！',
+            plainBody: '登入後隨時點右上角就能改暱稱或增減毛孩資料；以後不想用了也能輸入密碼一鍵註銷，帳號資料通通清乾淨不留底！',
+            formalTitle: '三、當事人查詢、更正與刪除權',
+            formalBody: '依據個人資料保護原則，您隨時可於個人檔案設定頁修改暱稱與飼養資訊，或透過密碼驗證執行「註銷並刪除帳戶」功能，永久移除本平台留存之個人帳號資料。'
+        }
+    };
+
+    let privacyLang = 'plain';
+    let activePrivacyTopic = null;
+    let isCompactPrivacyMode = false;
+    const collectedTopics = new Set();
+
+    const isPrivacyTourStored = () => {
+        try { return localStorage.getItem(PRIVACY_TOUR_KEY) === '1'; } catch { return false; }
+    };
+
+    const markPrivacyTourStored = () => {
+        try { localStorage.setItem(PRIVACY_TOUR_KEY, '1'); } catch {}
+    };
+
+    const syncPrivacySubmitState = () => {
+        if (!sendCodeBtn || !authPrivacyCheck) return;
+        const agreed = authPrivacyCheck.checked;
+        sendCodeBtn.disabled = !agreed;
+        if (agreed) {
+            if (authPrivacyBox) authPrivacyBox.classList.remove('is-error');
+            if (authPrivacyError) authPrivacyError.style.display = 'none';
+        }
+    };
+
+    const triggerPrivacyWarning = (customMsg) => {
+        if (authPrivacyError) {
+            authPrivacyError.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${customMsg || (isCompactPrivacyMode ? '請先勾選同意本平台隱私說明才能繼續喔！' : '請先點完上方 3 顆狗狗圖示集滿 3 枚腳印，即可自動解鎖！')}`;
+            authPrivacyError.style.display = 'block';
+        }
+        if (authPrivacyBox) {
+            authPrivacyBox.classList.remove('is-error');
+            void authPrivacyBox.offsetWidth;
+            authPrivacyBox.classList.add('is-error');
+        }
+        if (!isCompactPrivacyMode) {
+            privacyDogTabs.forEach(tab => {
+                if (!collectedTopics.has(tab.dataset.topic)) {
+                    tab.classList.remove('is-nudge');
+                    void tab.offsetWidth;
+                    tab.classList.add('is-nudge');
+                }
+            });
+        }
+    };
+
+    const renderPrivacyStage = () => {
+        if (!privacyStageCard) return;
+        if (!activePrivacyTopic || !PRIVACY_TOPICS[activePrivacyTopic]) {
+            privacyStageCard.className = 'privacy-stage-card';
+            privacyStageCard.innerHTML = `
+                <div class="privacy-stage-placeholder">
+                    <i class="fas fa-paw"></i> ${privacyLang === 'plain' ? '點選上方 3 顆狗狗圖示，3 秒看懂你的隱私權益！' : '請依序點選上方三項主題，檢視本平台隱私權保護條款。'}
+                </div>`;
+            return;
+        }
+        const info = PRIVACY_TOPICS[activePrivacyTopic];
+        const title = privacyLang === 'plain' ? info.plainTitle : info.formalTitle;
+        const body = privacyLang === 'plain' ? info.plainBody : info.formalBody;
+        privacyStageCard.className = `privacy-stage-card ${info.colorClass} is-animating`;
+        privacyStageCard.innerHTML = `
+            <div class="privacy-stage-head">
+                <i class="${info.icon}"></i>
+                <strong>${title}</strong>
+            </div>
+            <p class="privacy-stage-body">${body}</p>`;
+        setTimeout(() => privacyStageCard.classList.remove('is-animating'), 320);
+    };
+
+    const updatePawProgressUI = (justCompleted = false) => {
+        const count = collectedTopics.size;
+        privacyPawSlots.forEach((slot, idx) => {
+            const wasFilled = slot.classList.contains('filled');
+            const shouldFill = idx < count;
+            slot.classList.toggle('filled', shouldFill);
+            if (shouldFill && !wasFilled) {
+                slot.classList.remove('pop');
+                void slot.offsetWidth;
+                slot.classList.add('pop');
+            }
+        });
+        if (privacyPawCount) {
+            privacyPawCount.textContent = `${count}/3`;
+            privacyPawCount.classList.toggle('is-done', count >= 3);
+        }
+        if (authPrivacyBox) {
+            authPrivacyBox.classList.toggle('is-completed', count >= 3);
+        }
+        if (count >= 3) {
+            markPrivacyTourStored();
+            if (authPrivacyCheck) authPrivacyCheck.checked = true;
+            if (authPrivacyCheckText) {
+                authPrivacyCheckText.innerHTML = '<i class="fas fa-check-circle" style="color:#10b981; margin-right:3px;"></i> 已集滿 3 枚狗腳印！我已了解並同意本平台隱私說明';
+            }
+            if (justCompleted && authPrivacyBox) {
+                authPrivacyBox.classList.remove('is-celebrating');
+                void authPrivacyBox.offsetWidth;
+                authPrivacyBox.classList.add('is-celebrating');
+            }
+        } else if (!isCompactPrivacyMode && authPrivacyCheckText) {
+            authPrivacyCheckText.textContent = `還差 ${3 - count} 枚狗腳印！點完上方狗狗圖示後自動解鎖同意`;
+        }
+        syncPrivacySubmitState();
+    };
+
+    const initPrivacyStepUI = (forceTour = false) => {
+        if (!authPrivacyBox) return;
+        const storedDone = isPrivacyTourStored();
+        isCompactPrivacyMode = storedDone && !forceTour;
+        collectedTopics.clear();
+        activePrivacyTopic = null;
+        privacyLang = 'plain';
+
+        privacyLangBtns.forEach(b => b.classList.toggle('active', b.dataset.lang === 'plain'));
+        privacyDogTabs.forEach(t => t.classList.remove('active', 'is-stamped', 'is-nudge'));
+        authPrivacyBox.classList.remove('is-error', 'is-completed', 'is-celebrating');
+        if (authPrivacyError) authPrivacyError.style.display = 'none';
+        if (authPrivacyCheck) authPrivacyCheck.checked = false;
+
+        if (isCompactPrivacyMode) {
+            if (authPrivacyTour) authPrivacyTour.style.display = 'none';
+            if (authPrivacyCompact) authPrivacyCompact.style.display = 'block';
+            if (authPrivacyCheckText) {
+                authPrivacyCheckText.textContent = '我已閱讀並同意本平台隱私說明（Email 僅供登入驗證，絕不公開）';
+            }
+        } else {
+            if (authPrivacyTour) authPrivacyTour.style.display = 'block';
+            if (authPrivacyCompact) authPrivacyCompact.style.display = 'none';
+            renderPrivacyStage();
+            updatePawProgressUI(false);
+        }
+        syncPrivacySubmitState();
+    };
+
+    privacyDogTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const topic = tab.dataset.topic;
+            if (!topic || !PRIVACY_TOPICS[topic]) return;
+            const prevCount = collectedTopics.size;
+            activePrivacyTopic = topic;
+            collectedTopics.add(topic);
+
+            privacyDogTabs.forEach(t => t.classList.toggle('active', t === tab));
+            tab.classList.remove('is-nudge');
+            if (!tab.classList.contains('is-stamped')) {
+                tab.classList.add('is-stamped');
+            }
+            renderPrivacyStage();
+            updatePawProgressUI(prevCount < 3 && collectedTopics.size === 3);
+        });
+    });
+
+    privacyLangBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            privacyLang = btn.dataset.lang === 'formal' ? 'formal' : 'plain';
+            privacyLangBtns.forEach(b => b.classList.toggle('active', b === btn));
+            renderPrivacyStage();
+        });
+    });
+
+    if (replayPrivacyTourBtn) {
+        replayPrivacyTourBtn.addEventListener('click', () => {
+            initPrivacyStepUI(true);
+        });
+    }
+
+    if (authPrivacyCheck) {
+        authPrivacyCheck.addEventListener('change', () => {
+            if (!isCompactPrivacyMode && collectedTopics.size < 3) {
+                authPrivacyCheck.checked = false;
+                triggerPrivacyWarning(`還差 ${3 - collectedTopics.size} 枚腳印！請先點選上方尚未蓋章的狗狗圖示喔！`);
+                return;
+            }
+            syncPrivacySubmitState();
+        });
+    }
+
+    initPrivacyStepUI(false);
+
+    // Enter 鍵觸發送出功能（含隱私同意防呆檢查）
     const triggerClickOnEnter = (inputElement, buttonElement) => {
         if (!inputElement || !buttonElement) return;
         inputElement.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                if (buttonElement === sendCodeBtn && authPrivacyCheck && !authPrivacyCheck.checked) {
+                    triggerPrivacyWarning();
+                    return;
+                }
                 buttonElement.click();
             }
         });
@@ -358,6 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 step1.style.display = 'block';
                 step2.style.display = 'none';
                 step3.style.display = 'none';
+                initPrivacyStepUI(false);
             }
         });
     }
@@ -385,6 +608,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     if (sendCodeBtn) {
         sendCodeBtn.addEventListener('click', async () => {
+            if (authPrivacyCheck && !authPrivacyCheck.checked) {
+                triggerPrivacyWarning();
+                return;
+            }
             let email = authEmail.value.trim().toLowerCase(); 
             const password = authPassword.value;
 
@@ -446,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             sendCodeBtn.textContent = '下一步 (獲取驗證碼)';
-            sendCodeBtn.disabled = false;
+            sendCodeBtn.disabled = authPrivacyCheck ? !authPrivacyCheck.checked : false;
 
             if (error) {
                 if (error.message.includes("User already registered")) {
