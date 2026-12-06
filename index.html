@@ -470,6 +470,52 @@
 
     <!-- 網站生動化、固定縮小 Header、手機選單與隨機小知識腳本 -->
     <script>
+        // 0. 智慧重整回頂端（僅在近期偵測到主執行緒明顯卡頓時保留原位，一般重整一律回到最上方）
+        (function initHomeSmartScroll() {
+            const HOME_STALL_KEY = 'home_stall_restore_y';
+            if ('scrollRestoration' in history) {
+                history.scrollRestoration = 'manual';
+            }
+            const hasAnchor = Boolean(window.location.hash);
+            let restoreY = null;
+            try {
+                const saved = sessionStorage.getItem(HOME_STALL_KEY);
+                sessionStorage.removeItem(HOME_STALL_KEY);
+                if (!hasAnchor && saved !== null) {
+                    const y = parseInt(saved, 10);
+                    if (!Number.isNaN(y) && y > 120) restoreY = y;
+                }
+            } catch (e) {}
+
+            if (!hasAnchor) {
+                window.scrollTo(0, restoreY !== null ? restoreY : 0);
+            }
+
+            let lastBeat = performance.now();
+            let lastStallAt = 0;
+            function beat(now) {
+                if (!document.hidden && (now - lastBeat) > 1500) {
+                    lastStallAt = Date.now();
+                }
+                lastBeat = now;
+                window.requestAnimationFrame(beat);
+            }
+            window.requestAnimationFrame(beat);
+
+            function onLeave() {
+                try {
+                    const recentlyStalled = (Date.now() - lastStallAt) < 8000;
+                    if (recentlyStalled && window.scrollY > 120) {
+                        sessionStorage.setItem(HOME_STALL_KEY, String(Math.round(window.scrollY)));
+                    } else {
+                        sessionStorage.removeItem(HOME_STALL_KEY);
+                    }
+                } catch (e) {}
+            }
+            window.addEventListener('pagehide', onLeave);
+            window.addEventListener('beforeunload', onLeave);
+        })();
+        
         document.addEventListener("DOMContentLoaded", () => {
             const mainHeader = document.getElementById('main-header');
             const scrollToTopLogo = document.getElementById('scrollToTopLogo');
