@@ -2508,7 +2508,7 @@ main.forum-main-container {
     gap: 5px;
 }
 
-/* --- E. 留言純淨 3px └─ 枝狀連結（移除回覆卡片左直槓；單則為 └─、多則自動連續拉長） --- */
+/* --- E. 留言純淨 3px └─ 枝狀連結（同基準零錯位：單則為 └─、多則自動無縫拉長） --- */
 .comment-thread {
     position: relative;
     margin-bottom: 14px;
@@ -2529,29 +2529,16 @@ main.forum-main-container {
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
 }
 
-/* 子回覆樹狀分支容器 */
+/* 子回覆樹狀分支容器（不另外畫父層主幹，完全消除高 DPI 1px 偏移） */
 .comment-replies-branch {
     position: relative;
     margin-top: 10px;
-    padding-left: 30px;
+    padding-left: 28px;
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-/* 3px 連續主幹：隨回覆則數自動拉長，由最後一則回覆遮罩自然收尾 */
-.comment-replies-branch::before {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: -10px;
-    bottom: 0;
-    width: 3px;
-    background: #88c9a1;
-    border-radius: 3px;
-}
-
-/* 回覆卡片本身移除原本的深綠左直槓，只保留純淨細框 */
 .comment-replies-branch > .comment-item.is-reply {
     position: relative;
     margin-left: 0 !important;
@@ -2561,14 +2548,14 @@ main.forum-main-container {
     border-left: 1px solid #e6f0ea;
 }
 
-/* 3px 圓角 └─ 彎鉤枝線，精準對齊主幹 10px 處 */
+/* 每則回覆皆由自身定位繪製 3px 圓角 └─ 枝線 */
 .comment-replies-branch > .comment-item.is-reply::before {
     content: "";
     position: absolute;
-    left: -21px;
-    top: -1px;
-    width: 19px;
-    height: 24px;
+    left: -19px;
+    top: -11px;
+    width: 18px;
+    height: 35px;
     border-left: 3px solid #88c9a1;
     border-bottom: 3px solid #88c9a1;
     border-bottom-left-radius: 12px;
@@ -2576,15 +2563,15 @@ main.forum-main-container {
     pointer-events: none;
 }
 
-/* 最後一則回覆下方遮住主幹多餘線段，形成乾淨收尾的 └─ */
-.comment-replies-branch > .comment-item.is-reply:last-child::after {
+/* 非最後一則回覆：以完全相同的 left 座標向下延伸 3px 直線銜接下一則 */
+.comment-replies-branch > .comment-item.is-reply:not(:last-child)::after {
     content: "";
     position: absolute;
-    left: -23px;
-    top: 21px;
+    left: -19px;
+    top: 10px;
     bottom: -14px;
-    width: 7px;
-    background: #fafdfb;
+    width: 3px;
+    background: #88c9a1;
     pointer-events: none;
 }
 
@@ -2602,16 +2589,85 @@ main.forum-main-container {
         padding-left: 22px;
     }
 
-    .comment-replies-branch::before {
-        left: 7px;
-    }
-
     .comment-replies-branch > .comment-item.is-reply::before {
-        left: -16px;
+        left: -15px;
         width: 14px;
     }
 
-    .comment-replies-branch > .comment-item.is-reply:last-child::after {
-        left: -18px;
+    .comment-replies-branch > .comment-item.is-reply:not(:last-child)::after {
+        left: -15px;
     }
+}
+
+/* --- F. 站內展開播放器容器（支援橫式／Shorts 直式／IG & TikTok 社群直式 ＋ 備援連結列） --- */
+.media-link-card.is-instagram .media-link-provider { color: #e1306c; }
+.media-link-card.is-tiktok .media-link-provider { color: #111827; }
+.media-link-card.is-facebook .media-link-provider { color: #1877f2; }
+
+.media-link-card.is-instagram:hover .media-play-badge { background: #e1306c; }
+.media-link-card.is-tiktok:hover .media-play-badge { background: #111827; }
+.media-link-card.is-facebook:hover .media-play-badge { background: #1877f2; }
+
+.inline-embed-shell {
+    width: 100%;
+    max-width: 480px;
+    margin: 10px 0 12px;
+}
+
+.inline-embed-shell.is-vertical {
+    max-width: 320px;
+}
+
+.inline-embed-shell.is-social {
+    max-width: 360px;
+}
+
+.inline-embed-shell .video-embed-container.is-controlled {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid #d5e4dc;
+    border-bottom: none;
+    box-sizing: border-box;
+}
+
+.inline-embed-shell.is-vertical .video-embed-container.is-controlled {
+    aspect-ratio: 9 / 16;
+}
+
+.inline-embed-shell.is-social .video-embed-container.is-controlled {
+    aspect-ratio: auto;
+    height: 520px;
+    background: #ffffff;
+}
+
+.embed-fallback-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0369a1 !important;
+    background: #f0f9ff;
+    border: 1px solid #d5e4dc;
+    border-top: 1px solid #dcebe2;
+    border-radius: 0 0 12px 12px;
+    text-decoration: none !important;
+    transition: background-color 0.2s ease;
+}
+
+.embed-fallback-bar:hover {
+    background: #e0f2fe;
+}
+
+.comment-video-wrap .inline-embed-shell {
+    max-width: 340px;
+    margin: 6px 0 8px;
+}
+
+.comment-video-wrap .inline-embed-shell.is-social .video-embed-container.is-controlled {
+    height: 460px;
 }
