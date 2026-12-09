@@ -735,24 +735,19 @@ main {
 }
 
 /* ========================================
-   11. RWD 響應式設計 (極端縮小才出現捲軸)
+   11. RWD 響應式設計 (中等視窗標題防重疊)
    ======================================== */
 
-/* 🔹 當螢幕小於 1000px 時，才開始允許橫向捲軸出現 */
-@media (max-width: 1000px) {
-    body {
-        /* 設定最小寬度 ，如果視窗比 1000px 窄，就不再擠壓，直接顯示橫向滾動條 */
-        min-width: 1000px;
-        overflow-x: auto;
-    }
-
-    /* 解決標題撞在一起問題 */
+/* 當視窗寬度 <= 1180px 時取消標題絕對置中，避免與搜尋欄重疊 */
+@media (max-width: 1180px) {
     .site-name {
         position: static;
         transform: none;
-        font-size: 28px;
+        font-size: 24px;
+        letter-spacing: 1px;
     }
 }
+
 
 /* =============================================
 12. 登入與個人檔案設定彈窗 (Modal) - 進階版
@@ -3161,3 +3156,84 @@ body {
         font-size: 11px;
     }
 }
+
+/* =========================================================
+   26. 中等視窗與手機「電腦版網站」(769px～1240px) 版面防壅擠優化
+   ========================================================= */
+.preview-card-top {
+    gap: 8px;
+}
+
+.preview-cat-badge,
+.preview-card-time,
+.preview-media-tag {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.preview-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* 中等寬度以下（含手機切「電腦版網站」980px 與電腦縮小視窗）：討論區預覽改為單欄大卡，避免卡片過窄斷行 */
+@media screen and (max-width: 1240px) and (min-width: 769px) {
+    .home-forum-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 769px～1180px：略微收窄左右兩側欄寬度，將空間讓給中間主內容區 */
+@media screen and (max-width: 1180px) and (min-width: 769px) {
+    .main-nav {
+        left: 14px;
+        width: 190px;
+        padding: 16px 12px;
+    }
+
+    main {
+        width: calc(100% - 218px);
+        margin: 24px 0 40px 218px;
+        padding: 0 14px 0 0;
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 18px;
+    }
+
+    .icon-grid-container,
+    .news-container,
+    .home-forum-preview {
+        padding: 18px;
+    }
+
+    .news-container {
+        margin-top: 0;
+    }
+
+    .carousel-slide,
+    .carousel-slide-link .carousel-slide {
+        height: 360px;
+    }
+
+    .preview-more-btn {
+        padding: 9px 18px;
+        font-size: 13.5px;
+    }
+}
+
+/* 769px～940px（電腦視窗進一步縮小）：右側欄自動移至下方，維持中央主區寬敞不擠壓 */
+@media screen and (max-width: 940px) and (min-width: 769px) {
+    main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "carousel"
+            "icon-grid"
+            "news"
+            "forum"
+            "sidebar";
+    }
+}
+
