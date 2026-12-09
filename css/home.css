@@ -126,6 +126,18 @@ a {
     font-size: 14px;
     font-weight: bold;
     transition: all 0.2s ease;
+    white-space: nowrap;
+    max-width: 190px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#loginBtnText {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .login-btn:hover {
@@ -1143,8 +1155,14 @@ body {
     }
 
     #main-header.scrolled {
+        grid-template-rows: auto !important;
         padding: 6px 12px !important;
-        row-gap: 5px !important;
+        row-gap: 0 !important;
+        min-height: 46px !important;
+    }
+    #main-header.scrolled:has(.searchBar:focus-within) {
+        grid-template-rows: auto auto !important;
+        row-gap: 6px !important;
     }
     #main-header.scrolled #site-logo {
         width: 28px !important;
@@ -1157,7 +1175,10 @@ body {
         padding: 5px 9px !important;
         font-size: 12.5px !important;
     }
-    #main-header.scrolled .searchBar {
+    #main-header.scrolled .searchBar:not(:focus-within) {
+        display: none !important;
+    }
+    #main-header.scrolled .searchBar:focus-within {
         margin-top: 0 !important;
     }
 
