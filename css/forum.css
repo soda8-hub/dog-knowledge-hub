@@ -50,15 +50,17 @@ header.forum-top-header {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
+    padding: 7px 13px;
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 999px;
     color: #ffffff !important;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: bold;
+    line-height: 1.25;
     transition: all 0.2s ease;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .forum-back-home:hover {
@@ -1246,31 +1248,37 @@ main.forum-main-container {
         gap: 10px;
     }
 
+    .forum-back-home {
+        padding: 6px 11px;
+        font-size: 12.5px;
+        line-height: 1.25;
+        gap: 5px;
+    }
+
     .forum-header-actions {
         width: 100%;
         flex-wrap: nowrap;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
         min-width: 0;
     }
 
     .forum-primary-btn,
     .forum-outline-btn {
-        padding: 7px 11px;
+        padding: 7px 12px;
         font-size: 13px;
         line-height: 1.25;
         gap: 5px;
     }
 
     .forum-header-actions .login-btn {
-        padding: 7px 10px;
+        padding: 7px 12px;
         font-size: 13px;
         line-height: 1.25;
         flex: 0 1 auto;
         min-width: 0;
         max-width: 100%;
     }
-
     #forumDateDropdown .custom-sort-menu,
     #activitySortDropdown .custom-sort-menu {
         left: 0;
@@ -3091,10 +3099,15 @@ main.forum-main-container {
     }
 }
 
-/* 極窄手機 (<= 400px)：確保討論區頂部三顆功能按鈕依然穩固同列 */
-@media (max-width: 400px) {
+/* 超窄小螢幕手機 (<= 355px)：等比例微縮四顆按鈕，維持同列且視覺協調 */
+@media (max-width: 355px) {
     header.forum-top-header {
         padding: 12px 10px !important;
+    }
+
+    .forum-back-home {
+        padding: 5px 9px;
+        font-size: 12px;
     }
 
     .forum-header-actions {
@@ -3102,14 +3115,10 @@ main.forum-main-container {
     }
 
     .forum-primary-btn,
-    .forum-outline-btn {
-        padding: 6px 9px;
-        font-size: 12px;
-        gap: 4px;
-    }
-
+    .forum-outline-btn,
     .forum-header-actions .login-btn {
         padding: 6px 9px;
         font-size: 12px;
+        gap: 4px;
     }
 }
