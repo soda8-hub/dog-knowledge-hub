@@ -86,7 +86,8 @@ header.forum-top-header {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
 }
 
 .forum-primary-btn,
@@ -101,6 +102,25 @@ header.forum-top-header {
     gap: 6px;
     transition: all 0.2s ease;
     border: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.forum-header-actions .login-btn {
+    min-width: 0;
+    max-width: 190px;
+    flex: 0 1 auto;
+    overflow: hidden;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.forum-header-actions #loginBtnText {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .forum-primary-btn {
@@ -1222,9 +1242,33 @@ main.forum-main-container {
         font-size: 12px;
     }
 
+    .forum-brand-group {
+        gap: 10px;
+    }
+
     .forum-header-actions {
         width: 100%;
+        flex-wrap: nowrap;
         justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .forum-primary-btn,
+    .forum-outline-btn {
+        padding: 7px 11px;
+        font-size: 13px;
+        line-height: 1.25;
+        gap: 5px;
+    }
+
+    .forum-header-actions .login-btn {
+        padding: 7px 10px;
+        font-size: 13px;
+        line-height: 1.25;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
     }
 
     #forumDateDropdown .custom-sort-menu,
@@ -1767,7 +1811,7 @@ main.forum-main-container {
 }
 
 /* =========================================================
-   14. 留言枝狀連結、留言排序與隱藏、多圖網格 (最多 20 張)、
+   14. 留言枝狀連結、留言排序與隱藏、全裝置 IG 滑動輪播 (最多 20 張)、
        外部連結上下式精巧縮圖預覽、多圖燈箱(右上角順序標示) & 懸浮回到頂端按鈕
    ========================================================= */
 
@@ -2119,70 +2163,6 @@ main.forum-main-container {
     /* 手機版隱藏下方縮圖列，維持純淨 IG 體驗 */
     .pmc-thumbs {
         display: none;
-    }
-}
-
-/* 留言內多圖精巧網格（維持固定小畫框 ＋ 柔和留白不裁切） */
-.comment-media-gallery {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 6px 0 8px;
-}
-
-.comment-media-gallery .gallery-tile {
-    width: 132px;
-    height: 99px;
-    aspect-ratio: auto;
-    border-radius: 8px;
-}
-
-.comment-media-gallery.gallery-1 .gallery-tile {
-    width: 220px;
-    max-width: 100%;
-    height: 165px;
-}
-
-.comment-media-gallery .gallery-more-overlay {
-    font-size: 18px;
-}
-
-@media (max-width: 768px) {
-    .post-media-gallery {
-        gap: 6px;
-    }
-
-    .post-media-gallery.gallery-1 {
-        max-width: 100%;
-    }
-
-    .post-media-gallery.gallery-1 .gallery-tile {
-        aspect-ratio: 4 / 3;
-        max-height: 290px;
-    }
-
-    /* 手機窄螢幕（<= 768px）：統一 2 欄易讀排版；奇數張（3／5 張）首張滿寬跨 2 欄，零空格 */
-    .post-media-gallery.gallery-3,
-    .post-media-gallery.gallery-4,
-    .post-media-gallery.gallery-5,
-    .post-media-gallery.gallery-6,
-    .post-media-gallery.gallery-many {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .post-media-gallery.gallery-4 .gallery-tile {
-        aspect-ratio: 4 / 3;
-    }
-
-    .post-media-gallery.gallery-3 .gallery-tile:first-child,
-    .post-media-gallery.gallery-5 .gallery-tile:first-child {
-        grid-column: 1 / -1;
-        aspect-ratio: 16 / 10;
-    }
-
-    .post-media-gallery.gallery-5 .gallery-tile:nth-child(n+2) {
-        grid-column: auto;
-        aspect-ratio: 4 / 3;
     }
 }
 
@@ -3108,5 +3088,28 @@ main.forum-main-container {
         justify-content: center;
         padding: 5px 4px;
         font-size: 11.5px;
+    }
+}
+
+/* 極窄手機 (<= 400px)：確保討論區頂部三顆功能按鈕依然穩固同列 */
+@media (max-width: 400px) {
+    header.forum-top-header {
+        padding: 12px 10px !important;
+    }
+
+    .forum-header-actions {
+        gap: 5px;
+    }
+
+    .forum-primary-btn,
+    .forum-outline-btn {
+        padding: 6px 9px;
+        font-size: 12px;
+        gap: 4px;
+    }
+
+    .forum-header-actions .login-btn {
+        padding: 6px 9px;
+        font-size: 12px;
     }
 }
