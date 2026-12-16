@@ -980,6 +980,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : (post.author_has_pet ? '<i class="fas fa-paw" title="毛孩家長"></i>' : '<i class="fas fa-seedling" title="準備養狗"></i>');
         const postImages = parseImageUrls(post.image_url);
         const hasBoth = postImages.length > 0 && Boolean(post.video_url);
+        const isAiDemo = /展示範例/.test(`${post.title || ''} ${post.content || ''}`);
 
         const mediaHtml = hasBoth
             ? `<div class="post-media-duo">
@@ -987,6 +988,9 @@ document.addEventListener('DOMContentLoaded', () => {
                    <div class="post-media-duo-col">${renderVideoBlock(post.video_url, true)}</div>
                </div>`
             : `${renderImageGalleryHtml(postImages, false, true)}${post.video_url ? renderVideoBlock(post.video_url, false) : ''}`;
+        const aiDemoNoticeHtml = isAiDemo
+            ? `<div class="ai-demo-media-note"><i class="fas fa-robot"></i> 本篇示範${postImages.length > 0 ? '圖文' : '內容'}由生成式 AI 輔助生成，僅供討論區功能展示。</div>`
+            : '';
 
         if (post.is_deleted) {
             return `
@@ -1016,6 +1020,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h3 class="post-title">${escapeHtml(post.title)}</h3>
                 <div class="post-body-text">${escapeHtml(post.content)}</div>
                 ${mediaHtml}
+                <div class="post-author-meta">
+                    <span class="cat-badge cat-${escapeHtml(post.category)}"><i class="${CATEGORY_ICON[post.category] || 'fas fa-tag'}"></i> ${escapeHtml(post.category)}</span>
+                    ${isAiDemo ? '<span class="ai-demo-badge" title="本篇示範圖文由生成式 AI 輔助建立，僅供系統展示"><i class="fas fa-robot"></i> AI 展示範例</span>' : ''}
+                    <span class="author-name">${badgeIcon} ${escapeHtml(authorName)}</span>
+                    <span class="post-time">${formatDateTime(post.created_at)}</span>
+                </div>
+                <div class="post-body-text">${escapeHtml(post.content)}</div>
+                ${mediaHtml}
+                ${aiDemoNoticeHtml}
                 <div class="post-actions-bar">
                     <button type="button" class="action-chip-btn like-btn ${isLiked ? 'liked' : ''}" data-type="post" data-id="${post.id}">
                         <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i><span>${post.likes_count}</span>
@@ -1116,6 +1129,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderSingleCommentHtml(c, isReply, isPostDeleted = false) {
+        <div>
+            <span class="comment-author">${badgeIcon} ${escapeHtml(c.author_nickname)}</span>
+            ${/展示範例/.test(c.content || '') ? '<span class="ai-demo-badge is-mini" title="生成式 AI 輔助撰寫之示範留言"><i class="fas fa-robot"></i> AI 範例</span>' : ''}
+            <span class="post-time" style="margin-left:6px;">${formatDateTime(c.created_at)}</span>
+        </div>
         const isOwner = state.user && state.user.id === c.user_id;
         const isLiked = state.userLikes.has(`comment:${c.id}`);
         const isBookmarked = state.userBookmarks.has(`comment:${c.id}`);
