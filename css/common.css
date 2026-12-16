@@ -608,3 +608,13 @@ footer p { color: #c8ddd2; letter-spacing: 1.2px; }
         align-items: center;
     }
 }
+
+/* 全站知識分頁頁尾：生成式 AI 輔助開發與整理聲明 */
+footer:not(#site-footer)::after {
+    content: "本網站部分程式架構、文案整理與展示素材由生成式 AI 輔助完成，並經團隊人工檢核與調整。";
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: rgba(209, 224, 215, 0.78);
+    letter-spacing: 0.5px;
+}
