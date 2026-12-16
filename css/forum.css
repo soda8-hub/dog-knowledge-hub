@@ -3122,3 +3122,68 @@ main.forum-main-container {
         gap: 4px;
     }
 }
+
+/* 生成式 AI 展示範例標記、討論區統計列提示與頁尾 AI 聲明排版 */
+.forum-stats-bar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.forum-demo-hint {
+    font-size: 12px;
+    color: #4f46e5;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 3px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+}
+
+.ai-demo-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.ai-demo-badge.is-mini {
+    font-size: 10.5px;
+    padding: 1px 7px;
+}
+
+.ai-demo-media-note {
+    margin: 4px 0 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f5f7ff;
+    border: 1px dashed #c7d2fe;
+    color: #4338ca;
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forum-page-body #site-footer,
+.forum-page-body #site-footer p {
+    font-family: 'Noto Serif TC', serif;
+}
+
+.forum-page-body #site-footer p.footer-ai-note {
+    margin-top: 6px !important;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: rgba(209, 224, 215, 0.86);
+    letter-spacing: 0.8px;
+}
