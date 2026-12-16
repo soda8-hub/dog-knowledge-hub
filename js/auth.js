@@ -320,13 +320,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const PRIVACY_TOUR_KEY = 'doghub_privacy_tour_done';
     const PRIVACY_TOPICS = {
-        email: {
+        eemail: {
             icon: 'fas fa-dog',
             colorClass: 'tone-email',
             plainTitle: '狗狗守門員幫你藏好信箱！',
-            plainBody: 'Email 只用來確認「是你本人登入」和找回密碼，討論區絕對不會公開你的信箱，網友只會看到你取的暱稱或完全匿名！',
-            formalTitle: '一、蒐集目的與公開範圍',
-            formalBody: '您的電子郵件與加密密碼僅用於會員身分驗證與帳號安全管理。本平台於討論區僅呈現自訂暱稱或匿名代稱，絕不對第三方或一般訪客揭露您的真實信箱。'
+            plainBody: 'Email 只用來確認「是你本人登入」和找回密碼，討論區絕對不會公開你的信箱，網友只會看到你取的暱稱或完全匿名！我們不會主動追蹤你的個人行蹤；僅底層託管與驗證服務（GitHub Pages、Supabase）為防範異常登入與維持連線安全，依平台機制會短暫留存必要連線資訊（如 IP 位址與瀏覽器資訊）。',
+            formalTitle: '一、蒐集目的、公開範圍與底層連線紀錄',
+            formalBody: '您的電子郵件與加密密碼僅用於會員身分驗證與帳號安全管理；本平台於討論區僅呈現自訂暱稱或匿名代稱，絕不對外揭露真實信箱，亦不主動建立 IP 追蹤或商業分析檔案。惟底層託管與驗證服務（GitHub Pages、Supabase）為維持連線安全、速率限制與防範異常存取，會依各平台機制短暫留存必要連線日誌（含 IP 位址與瀏覽器裝置資訊）。'
+        },
         },
         photo: {
             icon: 'fas fa-bone',
