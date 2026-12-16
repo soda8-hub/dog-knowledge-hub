@@ -1,7 +1,7 @@
 // =========================================================
 // AI 狗狗品種圖像辨識引擎 (js/dog-ai-classifier.js)
-// 支援：上傳照片 / 即時鏡頭雙模式、取消重置恢復原樣、按需載入 TF.js、
-//       信心度門檻與差距判定（降低 16 種以外犬種誤判）、支援犬種清單、
+// 支援：上傳照片 / 即時鏡頭雙模式、COCO-SSD 前端「是否含犬隻」防呆守門員、
+//       取消重置恢復原樣、按需載入 TF.js、信心度門檻與差距判定、支援犬種清單、
 //       優先讀取本地 ./my_model/ 並自動備援 Teachable Machine 雲端連結
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const TFJS_CDN = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js';
     const TM_IMAGE_CDN = 'https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js';
+    const COCO_SSD_CDN = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
 
     // 模型 16 種犬種標籤 ➔ 對應 breeds.html 卡片精準定位名稱（null 代表百科尚未收錄）
     const BREED_FOCUS_MAP = {
@@ -34,10 +35,42 @@ document.addEventListener('DOMContentLoaded', () => {
         '臘腸狗': null
     };
 
+    // COCO-SSD 常見非犬隻物件中文化提示
+    const COCO_LABEL_ZH = {
+        person: '人物',
+        cat: '貓咪',
+        bird: '鳥類',
+        horse: '馬',
+        sheep: '綿羊',
+        cow: '牛',
+        bear: '熊',
+        'teddy bear': '絨毛玩偶',
+        car: '汽車',
+        motorcycle: '機車',
+        bicycle: '腳踏車',
+        chair: '椅子',
+        couch: '沙發',
+        bed: '床鋪',
+        'dining table': '桌子',
+        'potted plant': '盆栽',
+        bottle: '瓶子',
+        cup: '杯子',
+        bowl: '碗',
+        'cell phone': '手機',
+        laptop: '筆電',
+        tv: '螢幕',
+        keyboard: '鍵盤',
+        mouse: '滑鼠',
+        book: '書籍',
+        backpack: '背包',
+        handbag: '手提包'
+    };
+
     // 信心度與模糊度門檻（解決 Softmax 對 16 種以外犬種強制硬選的問題）
-    const CONFIDENCE_HIGH = 0.65;  // 低於 65% 視為不確定
-    const CONFIDENCE_LOW = 0.45;   // 低於 45% 視為高度可能非內建品種或非清晰犬隻
-    const MARGIN_THRESHOLD = 0.20; // 第 1 與第 2 名差距小於 20% 視為特徵重疊/疑似米克斯
+    const DOG_DETECT_MIN_SCORE = 0.25; // COCO-SSD 偵測到「dog」的最低門檻
+    const CONFIDENCE_HIGH = 0.65;      // 低於 65% 視為不確定
+    const CONFIDENCE_LOW = 0.45;       // 低於 45% 視為高度可能非內建品種或非清晰犬隻
+    const MARGIN_THRESHOLD = 0.20;     // 第 1 與第 2 名差距小於 20% 視為特徵重疊/疑似犬種
     const SUPPORTED_BREEDS = Object.keys(BREED_FOCUS_MAP);
 
     // DOM 元素
@@ -67,9 +100,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 狀態
     let model = null;
     let modelPromise = null;
+    let dogDetector = null;
+    let dogDetectorPromise = null;
     let webcam = null;
     let rafId = null;
     let isWebcamRunning = false;
+    let isWebcamPredicting = false;
+    let forceWebcamPredict = false;
+    let lastWebcamNoticeKey = '';
     let lastPredictTs = 0;
 
     function showStatus(text, isError = false) {
@@ -111,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modelPromise) return modelPromise;
 
         modelPromise = (async () => {
-            showStatus('首次啟動：載入 AI 模型中，請稍候...');
+            showStatus('首次啟動：載入 AI 品種辨識模型中...');
             if (typeof window.tf === 'undefined') {
                 await loadScriptOnce(TFJS_CDN);
             }
@@ -130,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     CLOUD_MODEL_URL + 'metadata.json'
                 );
             }
-            hideStatus();
             return model;
         })().catch((err) => {
             modelPromise = null;
@@ -139,6 +176,52 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         return modelPromise;
+    }
+
+    // 輕量前端防呆守門員：先確認畫面中是否真的出現「狗」，載入失敗時自動降級不阻斷主流程
+    async function ensureDogDetectorLoaded() {
+        if (dogDetector) return dogDetector;
+        if (dogDetectorPromise) return dogDetectorPromise;
+
+        dogDetectorPromise = (async () => {
+            try {
+                if (typeof window.tf === 'undefined') {
+                    await loadScriptOnce(TFJS_CDN);
+                }
+                if (typeof window.cocoSsd === 'undefined') {
+                    await loadScriptOnce(COCO_SSD_CDN);
+                }
+                if (window.cocoSsd && typeof window.cocoSsd.load === 'function') {
+                    dogDetector = await window.cocoSsd.load({ base: 'lite_mobilenet_v2' });
+                }
+                return dogDetector;
+            } catch (err) {
+                console.warn('COCO-SSD 犬隻守門員載入失敗，將降級略過前置檢查:', err);
+                dogDetectorPromise = null;
+                return null;
+            }
+        })();
+
+        return dogDetectorPromise;
+    }
+
+    async function detectDogInSource(mediaEl) {
+        const detector = await ensureDogDetectorLoaded();
+        if (!detector) return { hasDog: true, skipped: true, detectedLabels: [] };
+        try {
+            const detections = await detector.detect(mediaEl, 10, DOG_DETECT_MIN_SCORE);
+            const hasDog = detections.some(d => d.class === 'dog' && d.score >= DOG_DETECT_MIN_SCORE);
+            const detectedLabels = [];
+            detections.forEach(d => {
+                if (d.class === 'dog') return;
+                const zh = COCO_LABEL_ZH[d.class] || d.class;
+                if (!detectedLabels.includes(zh)) detectedLabels.push(zh);
+            });
+            return { hasDog, skipped: false, detectedLabels: detectedLabels.slice(0, 3) };
+        } catch (err) {
+            console.warn('犬隻偵測過程發生例外，略過前置檢查:', err);
+            return { hasDog: true, skipped: true, detectedLabels: [] };
+        }
     }
 
     function escapeHtml(str) {
@@ -152,8 +235,69 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, amp + '#39;');
     }
 
+    function buildSupportedBreedsHtml() {
+        return `
+            <details class="ai-supported-details">
+                <summary><i class="fas fa-list-ul"></i> 查看模型支援的 16 種犬種</summary>
+                <div class="ai-supported-chips">
+                    ${SUPPORTED_BREEDS.map(b => `<span>${escapeHtml(b)}</span>`).join('')}
+                </div>
+            </details>`;
+    }
+
+    function renderNoDogWarning(detectedLabels, isWebcamMode = false) {
+        const key = `${isWebcamMode ? 'cam' : 'img'}:${(detectedLabels || []).join(',')}`;
+        if (isWebcamMode && lastWebcamNoticeKey === key) return;
+        lastWebcamNoticeKey = key;
+
+        resultsBox.style.display = 'block';
+        const seenText = detectedLabels && detectedLabels.length > 0
+            ? `（畫面中較像：${detectedLabels.map(escapeHtml).join('、')}）`
+            : '';
+
+        predictionsList.innerHTML = `
+            <div class="ai-uncertain-alert is-strong">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <strong>${isWebcamMode ? '鏡頭畫面中尚未偵測到狗狗' : '未偵測到狗狗（已攔截非犬隻圖片）'}</strong>
+                    <p>${isWebcamMode
+                        ? `請將鏡頭對準毛孩全身或清晰臉部${seenText}；偵測到狗狗後將自動顯示品種分析。`
+                        : `系統前置偵測未在圖片中找到犬隻輪廓${seenText}，可能是風景、天空、物品或特寫角度過近，已略過品種猜測以避免誤判。`
+                    }</p>
+                </div>
+            </div>
+            ${buildSupportedBreedsHtml()}`;
+
+        breedLinkWrap.innerHTML = `
+            <button type="button" class="ai-force-btn" id="aiForcePredictBtn">
+                <i class="fas fa-dog"></i> ${isWebcamMode ? '畫面裡真的是狗狗？暫時略過守門員辨識' : '這張其實是狗狗？仍要強制進行品種辨識'}
+            </button>`;
+
+        const forceBtn = document.getElementById('aiForcePredictBtn');
+        if (forceBtn) {
+            forceBtn.addEventListener('click', async () => {
+                if (isWebcamMode) {
+                    forceWebcamPredict = true;
+                    lastWebcamNoticeKey = '';
+                    return;
+                }
+                try {
+                    const loadedModel = await ensureModelLoaded();
+                    showStatus('正在強制進行品種辨識...');
+                    const prediction = await loadedModel.predict(previewImg);
+                    hideStatus();
+                    renderPredictions(prediction);
+                } catch (err) {
+                    console.error('強制辨識失敗:', err);
+                    showStatus('辨識過程發生錯誤，請換一張清晰照片再試一次。', true);
+                }
+            });
+        }
+    }
+
     function renderPredictions(predictions) {
         if (!predictions || predictions.length === 0) return;
+        lastWebcamNoticeKey = '';
         const sorted = [...predictions]
             .sort((a, b) => b.probability - a.probability)
             .slice(0, 3);
@@ -174,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="fas fa-exclamation-triangle"></i>
                     <div>
                         <strong>無法確定品種（可能非內建 16 種犬種）</strong>
-                        <p>最高相似度僅 ${(topProb * 100).toFixed(1)}%，這張照片可能是米克斯、其他未收錄犬種，或角度／光線不夠清晰。以下僅列出外觀最接近的參考項目。</p>
+                        <p>最高相似度僅 ${(topProb * 100).toFixed(1)}%，這張照片可能是其他未收錄犬種，或角度／光線不夠清晰。以下僅列出外觀最接近的參考項目。</p>
                     </div>
                 </div>`;
         } else if (isUncertain) {
@@ -183,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="fas fa-info-circle"></i>
                     <div>
                         <strong>辨識特徵較接近多種犬種（僅供參考）</strong>
-                        <p>模型目前僅支援 16 種常見犬種；若毛孩是米克斯或其他未收錄品種，系統會從這 16 種中挑選外觀最相近者。</p>
+                        <p>模型目前僅支援 16 種常見犬種；若毛孩是其他未收錄品種，系統會從這 16 種中挑選外觀最相近者。</p>
                     </div>
                 </div>`;
         }
@@ -205,15 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>`;
         }).join('');
 
-        const supportedHtml = `
-            <details class="ai-supported-details">
-                <summary><i class="fas fa-list-ul"></i> 查看模型支援的 16 種犬種</summary>
-                <div class="ai-supported-chips">
-                    ${SUPPORTED_BREEDS.map(b => `<span>${escapeHtml(b)}</span>`).join('')}
-                </div>
-            </details>`;
-
-        predictionsList.innerHTML = noticeHtml + barsHtml + supportedHtml;
+        predictionsList.innerHTML = noticeHtml + barsHtml + buildSupportedBreedsHtml();
 
         if (isVeryUncertain) {
             breedLinkWrap.innerHTML = `
@@ -262,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modeWebcamBtn) modeWebcamBtn.addEventListener('click', () => switchMode('webcam'));
 
     // =========================================================
-    // 2. 上傳照片辨識與取消重置流程
+    // 2. 上傳照片辨識與取消重置流程（先經 COCO-SSD 確認畫面含狗）
     // =========================================================
     async function handleImageFile(file) {
         if (!file || !file.type.startsWith('image/')) {
@@ -275,14 +411,24 @@ document.addEventListener('DOMContentLoaded', () => {
             previewImg.src = e.target.result;
             dropZone.style.display = 'none';
             previewBox.style.display = 'flex';
+            if (resultsBox) resultsBox.style.display = 'none';
 
             try {
                 const loadedModel = await ensureModelLoaded();
-                showStatus('正在辨識狗狗品種...');
                 await new Promise((resolve) => {
                     if (previewImg.complete && previewImg.naturalWidth > 0) return resolve();
                     previewImg.onload = () => resolve();
                 });
+
+                showStatus('正在檢查畫面中是否包含狗狗...');
+                const dogCheck = await detectDogInSource(previewImg);
+                if (!dogCheck.hasDog) {
+                    hideStatus();
+                    renderNoDogWarning(dogCheck.detectedLabels, false);
+                    return;
+                }
+
+                showStatus('已偵測到狗狗，正在辨識品種...');
                 const prediction = await loadedModel.predict(previewImg);
                 hideStatus();
                 renderPredictions(prediction);
@@ -326,6 +472,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetClassifier() {
         stopWebcam();
+        forceWebcamPredict = false;
+        lastWebcamNoticeKey = '';
         if (fileInput) fileInput.value = '';
         if (previewImg) previewImg.src = '';
         if (previewBox) previewBox.style.display = 'none';
@@ -347,14 +495,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    // 3. 即時鏡頭辨識流程 (可隨時開啟/關閉並釋放相機)
+    // 3. 即時鏡頭辨識流程 (含犬隻守門員與防重疊推論鎖)
     // =========================================================
     async function startWebcam() {
         if (isWebcamRunning) return;
         startWebcamBtn.disabled = true;
+        forceWebcamPredict = false;
+        lastWebcamNoticeKey = '';
 
         try {
             await ensureModelLoaded();
+            showStatus('正在初始化犬隻防誤判守門員...');
+            await ensureDogDetectorLoaded();
             showStatus('正在請求鏡頭權限...');
 
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -397,13 +549,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isWebcamRunning || !webcam) return;
         webcam.update();
 
-        if (!lastPredictTs || timestamp - lastPredictTs >= 220) {
+        if (!isWebcamPredicting && (!lastPredictTs || timestamp - lastPredictTs >= 380)) {
             lastPredictTs = timestamp;
+            isWebcamPredicting = true;
             try {
+                if (!forceWebcamPredict && dogDetector) {
+                    const dogCheck = await detectDogInSource(webcam.canvas);
+                    if (!isWebcamRunning) return;
+                    if (!dogCheck.hasDog) {
+                        renderNoDogWarning(dogCheck.detectedLabels, true);
+                        return;
+                    }
+                }
                 const prediction = await model.predict(webcam.canvas);
-                renderPredictions(prediction);
+                if (isWebcamRunning) renderPredictions(prediction);
             } catch (e) {
                 console.error(e);
+            } finally {
+                isWebcamPredicting = false;
             }
         }
         rafId = window.requestAnimationFrame(webcamLoop);
@@ -411,6 +574,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function stopWebcam() {
         isWebcamRunning = false;
+        isWebcamPredicting = false;
+        forceWebcamPredict = false;
+        lastWebcamNoticeKey = '';
         if (rafId) {
             window.cancelAnimationFrame(rafId);
             rafId = null;
