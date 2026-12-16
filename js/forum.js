@@ -1012,20 +1012,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="post-card-header">
                     <div class="post-author-meta">
                         <span class="cat-badge cat-${escapeHtml(post.category)}"><i class="${CATEGORY_ICON[post.category] || 'fas fa-tag'}"></i> ${escapeHtml(post.category)}</span>
+                        ${isAiDemo ? '<span class="ai-demo-badge" title="本篇示範圖文由生成式 AI 輔助建立，僅供系統展示"><i class="fas fa-robot"></i> AI 展示範例</span>' : ''}
                         <span class="author-name">${badgeIcon} ${escapeHtml(authorName)}</span>
                         <span class="post-time">${formatDateTime(post.created_at)}</span>
                     </div>
                     ${isOwner ? `<button type="button" class="delete-btn delete-post-btn" data-post-id="${post.id}"><i class="far fa-trash-alt"></i> 刪除</button>` : ''}
                 </div>
                 <h3 class="post-title">${escapeHtml(post.title)}</h3>
-                <div class="post-body-text">${escapeHtml(post.content)}</div>
-                ${mediaHtml}
-                <div class="post-author-meta">
-                    <span class="cat-badge cat-${escapeHtml(post.category)}"><i class="${CATEGORY_ICON[post.category] || 'fas fa-tag'}"></i> ${escapeHtml(post.category)}</span>
-                    ${isAiDemo ? '<span class="ai-demo-badge" title="本篇示範圖文由生成式 AI 輔助建立，僅供系統展示"><i class="fas fa-robot"></i> AI 展示範例</span>' : ''}
-                    <span class="author-name">${badgeIcon} ${escapeHtml(authorName)}</span>
-                    <span class="post-time">${formatDateTime(post.created_at)}</span>
-                </div>
                 <div class="post-body-text">${escapeHtml(post.content)}</div>
                 ${mediaHtml}
                 ${aiDemoNoticeHtml}
@@ -1129,11 +1122,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderSingleCommentHtml(c, isReply, isPostDeleted = false) {
-        <div>
-            <span class="comment-author">${badgeIcon} ${escapeHtml(c.author_nickname)}</span>
-            ${/展示範例/.test(c.content || '') ? '<span class="ai-demo-badge is-mini" title="生成式 AI 輔助撰寫之示範留言"><i class="fas fa-robot"></i> AI 範例</span>' : ''}
-            <span class="post-time" style="margin-left:6px;">${formatDateTime(c.created_at)}</span>
-        </div>
         const isOwner = state.user && state.user.id === c.user_id;
         const isLiked = state.userLikes.has(`comment:${c.id}`);
         const isBookmarked = state.userBookmarks.has(`comment:${c.id}`);
@@ -1150,6 +1138,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="comment-header">
                     <div>
                         <span class="comment-author">${badgeIcon} ${escapeHtml(c.author_nickname)}</span>
+                        ${/展示範例/.test(c.content || '') ? '<span class="ai-demo-badge is-mini" title="生成式 AI 輔助撰寫之示範留言"><i class="fas fa-robot"></i> AI 範例</span>' : ''}
                         <span class="post-time" style="margin-left:6px;">${formatDateTime(c.created_at)}</span>
                     </div>
                     ${isOwner ? `<button type="button" class="delete-btn delete-comment-btn" data-comment-id="${c.id}" data-post-id="${c.post_id}" style="padding:2px 8px; font-size:11.5px;"><i class="far fa-trash-alt"></i> 刪除</button>` : ''}
