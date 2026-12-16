@@ -1,5 +1,5 @@
 @charset "UTF-8";
-
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap');
 /* ========================================
    全站基礎重置
    ======================================== */
@@ -3237,12 +3237,66 @@ body {
     }
 }
 
-/* 首頁與討論區頁尾：生成式 AI 輔助開發與整理聲明 */
-#site-footer .footer-bottom::after {
-    content: "本網站部分程式架構、文案整理與展示素材由生成式 AI 輔助完成，並經團隊人工檢核與調整。";
-    display: block;
+/* =========================================================
+   27. 全站頁尾統一 Noto Serif TC 字型、AI 聲明樣式、預覽 AI 範例標記與犬隻守門員按鈕
+   ========================================================= */
+#site-footer,
+#site-footer h3,
+#site-footer p,
+#site-footer .footer-bottom {
+    font-family: 'Noto Serif TC', serif;
+}
+
+#site-footer .footer-ai-note {
     margin-top: 6px;
-    font-size: 12px;
-    color: rgba(209, 224, 215, 0.8);
-    letter-spacing: 0.5px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: rgba(209, 224, 215, 0.86);
+    letter-spacing: 0.8px;
+}
+
+.preview-top-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.preview-ai-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ai-force-btn {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.ai-force-btn:hover {
+    border-color: #24b657;
+    color: #15803d;
+    background: #f0fdf4;
 }
