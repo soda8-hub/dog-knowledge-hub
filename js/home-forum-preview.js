@@ -106,10 +106,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 post.video_url ? '<span class="preview-media-tag"><i class="fas fa-video"></i> 影片</span>' : ''
             ].join('');
 
+            const isAiDemo = /展示範例/.test(`${post.title || ''} ${post.content || ''}`);
+
             return `
                 <a href="forum.html?post=${encodeURIComponent(post.id)}" class="preview-post-card">
                     <div class="preview-card-top">
-                        <span class="preview-cat-badge cat-${escapeHtml(post.category)}"><i class="${catIconClass}"></i> ${escapeHtml(post.category)}</span>
+                        <span class="preview-top-badges">
+                            <span class="preview-cat-badge cat-${escapeHtml(post.category)}"><i class="${catIconClass}"></i> ${escapeHtml(post.category)}</span>
+                            ${isAiDemo ? '<span class="preview-ai-badge" title="生成式 AI 輔助建立之展示範例"><i class="fas fa-robot"></i> AI 範例</span>' : ''}
+                        </span>
                         <span class="preview-card-time">${formatShortDate(post.created_at)}</span>
                     </div>
                     <h4 class="preview-card-title">${escapeHtml(post.title)}</h4>
